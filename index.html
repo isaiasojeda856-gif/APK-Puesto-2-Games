@@ -661,9 +661,276 @@
       cursor: pointer;
       width: 100%;
     }
+  
+    /* Menú de inicio superpuesto */
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(20, 108, 67, 0.45), rgba(14, 8, 4, 0.96) 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .start-screen.hidden {
+      display: none;
+    }
+
+    .start-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(170deg, #2b190e 0%, #170d07 100%);
+      border: 2px solid #854d27;
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .start-badge {
+      align-self: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(245, 197, 66, 0.12);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .start-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+    }
+
+    .start-title span {
+      color: var(--gold);
+    }
+
+    .start-sub {
+      font-size: 0.84rem;
+      color: #d6c7b2;
+      line-height: 1.4;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 15px;
+      padding: 14px 10px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .mode-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mode-btn.selected {
+      border-color: var(--gold);
+      background: rgba(245, 197, 66, 0.14);
+      box-shadow: 0 0 14px rgba(245, 197, 66, 0.25);
+    }
+
+    .mode-icon {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .mode-name {
+      font-size: 0.95rem;
+      font-weight: 900;
+    }
+
+    .mode-desc {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      line-height: 1.25;
+    }
+
+    .pts-selector {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: #e2d6c5;
+      font-weight: 700;
+    }
+
+    .pts-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pts-pill-btn {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pts-pill-btn.active {
+      background: var(--gold);
+      color: #1b110a;
+      border-color: var(--gold);
+    }
+
+    .start-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-secondary-outline {
+      background: transparent;
+      color: #e2d6c5;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Fila superior de asientos en 2v2 (Rival 1, Compañero, Rival 2) */
+    .table-seats-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      gap: 4px;
+      z-index: 2;
+    }
+
+    .seat-mini-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 72px;
+    }
+
+    .seat-mini-box.turn-glow .seat-pill {
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 8px rgba(245, 197, 66, 0.35);
+    }
+
+    .mini-cards-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 36px;
+    }
+
+    .mini-cards-row .card.back {
+      width: 24px;
+      height: 34px;
+      border-width: 1.5px;
+      margin: 0 -4px;
+    }
+
+    .baza-stack .played-seat-0 {
+      position: absolute;
+      top: 1px;
+      left: 2px;
+      transform: rotate(-7deg);
+      z-index: 1;
+    }
+
+    .baza-stack .played-seat-1 {
+      position: absolute;
+      bottom: 1px;
+      right: 2px;
+      transform: rotate(6deg);
+      z-index: 2;
+    }
+
+    .baza-stack .played-seat-2 {
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      transform: rotate(8deg);
+      z-index: 3;
+    }
+
+    .baza-stack .played-seat-3 {
+      position: absolute;
+      bottom: 1px;
+      left: 2px;
+      transform: rotate(-6deg);
+      z-index: 4;
+    }
+
   </style>
 </head>
 <body>
+    <!-- Menú de inicio -->
+  <div class="start-screen" id="startScreen">
+    <div class="start-card">
+      <span class="start-badge">Baraja Española • 40 Cartas</span>
+      <div class="start-title">TRUCO <span>ARGENTINO</span></div>
+      <p class="start-sub">Elegí el formato de juego y arrancá en la mesa.</p>
+
+      <div class="mode-grid">
+        <button type="button" class="mode-btn selected" id="mode1v1Btn" onclick="selectGameMode('1v1')">
+          <span class="mode-icon">1 vs 1</span>
+          <span class="mode-name">Mano a mano</span>
+          <span class="mode-desc">Vos contra 1 rival</span>
+        </button>
+        <button type="button" class="mode-btn" id="mode2v2Btn" onclick="selectGameMode('2v2')">
+          <span class="mode-icon">2 vs 2</span>
+          <span class="mode-name">En pareja</span>
+          <span class="mode-desc">Vos + Compañero vs 2 rivales</span>
+        </button>
+      </div>
+
+      <div class="pts-selector">
+        <span>Puntos de partida:</span>
+        <div class="pts-pills">
+          <button type="button" class="pts-pill-btn active" id="pts15Btn" onclick="selectTargetPoints(15)">15 pts</button>
+          <button type="button" class="pts-pill-btn" id="pts30Btn" onclick="selectTargetPoints(30)">30 pts</button>
+        </div>
+      </div>
+
+      <div class="start-actions">
+        <button type="button" class="btn-primary" onclick="launchGameFromMenu()">Jugar ahora</button>
+        <button type="button" class="btn-secondary-outline" onclick="toggleRules(true)">Ver reglas rápidas</button>
+      </div>
+    </div>
+  </div>
+
   <div class="app">
     <!-- Tanteador superior -->
     <header class="top-bar">
@@ -682,6 +949,7 @@
         </div>
       </div>
       <div style="display:flex; gap:5px;">
+        <button class="btn-mini" onclick="openStartMenu()" title="Menú de modo">☰</button>
         <button class="btn-mini" onclick="toggleRules(true)" title="Reglas">?</button>
         <button class="btn-mini" onclick="newMatch()" title="Nueva partida">↻</button>
       </div>
@@ -690,11 +958,8 @@
     <!-- Mesa con marco de madera y paño -->
     <div class="table-wood-frame">
       <div class="table-felt">
-        <!-- Asiento superior: Rival -->
-        <div class="rival-seat">
-          <div class="seat-pill" id="rivalInfo">Rival • 3 cartas</div>
-          <div class="rival-hand" id="botHand"></div>
-        </div>
+        <!-- Asientos superiores / compañeros (dinámico 1v1 o 2v2) -->
+        <div class="table-seats-top" id="topSeatsArea"></div>
 
         <!-- Centro: Estado + 3 Bazas visibles -->
         <div class="table-middle">
@@ -731,7 +996,9 @@
   </div>
 
   <script>
-    const TARGET_POINTS = 15;
+    let TARGET_POINTS = 15;
+    let selectedMenuMode = "1v1";
+    let selectedMenuPoints = 15;
     const PALOS = [
       { id: "espada", label: "Espada", cls: "palo-espada" },
       { id: "basto",  label: "Basto",  cls: "palo-basto" },
@@ -741,8 +1008,11 @@
     const NUMEROS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
 
     const state = {
-      scorePlayer: 0,
-      scoreBot: 0,
+      mode: "1v1", // "1v1" | "2v2"
+      seatOrder: ["player", "bot"],
+      hands: { player: [], bot: [], mate: [], bot1: [], bot2: [] },
+      scorePlayer: 0, // equipo Nosotros ("ellos")
+      scoreBot: 0,    // equipo Rival ("bot")
       manoOwner: "player",
       turn: "player",
       phase: "playing",
@@ -759,18 +1029,65 @@
         hasFaltaEnvido: false
       },
       trucoLevel: 0,
-      trucoOwner: null,
-      playerHand: [],
-      botHand: [],
+      trucoOwner: null, // "ellos" | "bot"
       bazaIndex: 0,
-      // Historial visible de las 3 bazas de la mano actual
+      // cada baza guarda cardsBySeat: { [seatId]: card }, firstSeat, winnerTeam ("ellos" | "bot" | "tie")
       bazas: [
-        { player: null, bot: null, first: null, winner: null },
-        { player: null, bot: null, first: null, winner: null },
-        { player: null, bot: null, first: null, winner: null }
+        { cardsBySeat: {}, firstSeat: null, winnerTeam: null },
+        { cardsBySeat: {}, firstSeat: null, winnerTeam: null },
+        { cardsBySeat: {}, firstSeat: null, winnerTeam: null }
       ],
       statusText: ""
     };
+
+    function getTeamOfSeat(seat) {
+      if (seat === "player" || seat === "mate") return "ellos";
+      return "bot";
+    }
+
+    function getSeatLabel(seat) {
+      if (seat === "player") return "Vos";
+      if (seat === "mate") return "Compañero";
+      if (seat === "bot") return "Rival";
+      if (seat === "bot1") return "Rival 1";
+      if (seat === "bot2") return "Rival 2";
+      return seat;
+    }
+
+    function getNextSeat(currentSeat) {
+      const idx = state.seatOrder.indexOf(currentSeat);
+      return state.seatOrder[(idx + 1) % state.seatOrder.length];
+    }
+
+    function selectGameMode(mode) {
+      selectedMenuMode = mode;
+      document.getElementById("mode1v1Btn").classList.toggle("selected", mode === "1v1");
+      document.getElementById("mode2v2Btn").classList.toggle("selected", mode === "2v2");
+    }
+
+    function selectTargetPoints(pts) {
+      selectedMenuPoints = pts;
+      document.getElementById("pts15Btn").classList.toggle("active", pts === 15);
+      document.getElementById("pts30Btn").classList.toggle("active", pts === 30);
+    }
+
+    function openStartMenu() {
+      selectGameMode(state.mode);
+      selectTargetPoints(TARGET_POINTS);
+      document.getElementById("startScreen").classList.remove("hidden");
+    }
+
+    function launchGameFromMenu() {
+      state.mode = selectedMenuMode;
+      TARGET_POINTS = selectedMenuPoints;
+      state.seatOrder = state.mode === "2v2"
+        ? ["player", "bot1", "mate", "bot2"]
+        : ["player", "bot"];
+      document.getElementById("startScreen").classList.add("hidden");
+      state.seatOrder = ["player", "bot"];
+    newMatch();
+    openStartMenu();
+    }
 
     function getSuitSVG(palo, mini = false) {
       const sizeAttr = mini ? 'class="card-mini-suit"' : 'class="card-main-svg"';
@@ -902,20 +1219,24 @@
     function newMatch() {
       state.scorePlayer = 0;
       state.scoreBot = 0;
-      state.manoOwner = Math.random() < 0.5 ? "player" : "bot";
+      state.manoOwner = state.seatOrder[Math.floor(Math.random() * state.seatOrder.length)];
       closeModal();
       startRound();
     }
 
     function startRound() {
       const deck = buildDeck();
-      state.playerHand = deck.slice(0, 3);
-      state.botHand = deck.slice(3, 6);
+      state.hands = { player: [], bot: [], mate: [], bot1: [], bot2: [] };
+      let offset = 0;
+      for (const s of state.seatOrder) {
+        state.hands[s] = deck.slice(offset, offset + 3);
+        offset += 3;
+      }
       state.bazaIndex = 0;
       state.bazas = [
-        { player: null, bot: null, first: null, winner: null },
-        { player: null, bot: null, first: null, winner: null },
-        { player: null, bot: null, first: null, winner: null }
+        { cardsBySeat: {}, firstSeat: null, winnerTeam: null },
+        { cardsBySeat: {}, firstSeat: null, winnerTeam: null },
+        { cardsBySeat: {}, firstSeat: null, winnerTeam: null }
       ];
       state.pendingCanto = null;
       state.deferredTrucoCanto = null;
@@ -935,10 +1256,10 @@
       state.turn = state.manoOwner;
       state.statusText = state.turn === "player"
         ? "Tu turno: tirá una carta o cantá."
-        : "El rival es mano y está pensando...";
+        : `${getSeatLabel(state.turn)} es mano y está pensando...`;
       render();
-      if (state.turn === "bot") {
-        setTimeout(botTakeTurn, 650);
+      if (state.turn !== "player") {
+        setTimeout(aiTakeTurn, 650);
       }
     }
 
@@ -949,8 +1270,8 @@
       return 4;
     }
 
-    function addScore(who, pts) {
-      if (who === "player") {
+    function addScore(team, pts) {
+      if (team === "ellos") {
         state.scorePlayer = Math.min(TARGET_POINTS, state.scorePlayer + pts);
       } else {
         state.scoreBot = Math.min(TARGET_POINTS, state.scoreBot + pts);
@@ -964,135 +1285,153 @@
       return false;
     }
 
-    function finishRound(winner, reasonText) {
+    function finishRound(winnerTeam, reasonText) {
       state.phase = "round_over";
       const pts = currentTrucoPoints();
       state.statusText = `${reasonText} (+${pts} pt${pts > 1 ? "s" : ""})`;
       render();
-      const endedMatch = addScore(winner, pts);
+      const endedMatch = addScore(winnerTeam, pts);
       if (!endedMatch) {
         setTimeout(() => {
-          state.manoOwner = state.manoOwner === "player" ? "bot" : "player";
+          state.manoOwner = getNextSeat(state.manoOwner);
           startRound();
         }, 1850);
+      }
+    }
+
+    function advanceAfterCardPlayed(baza) {
+      const playedCount = Object.keys(baza.cardsBySeat).length;
+      if (playedCount >= state.seatOrder.length) {
+        render();
+        setTimeout(resolveBaza, 650);
+        return;
+      }
+      state.turn = getNextSeat(state.turn);
+      state.statusText = state.turn === "player"
+        ? "Tu turno: tirá una carta."
+        : `Turno de ${getSeatLabel(state.turn)}...`;
+      render();
+      if (state.turn !== "player" && state.phase === "playing") {
+        setTimeout(aiTakeTurn, 650);
       }
     }
 
     function playerPlayCard(index) {
       if (state.phase !== "playing" || state.turn !== "player") return;
       const baza = state.bazas[state.bazaIndex];
-      if (!baza || baza.player) return;
+      if (!baza || baza.cardsBySeat.player) return;
 
-      const card = state.playerHand.splice(index, 1)[0];
-      baza.player = card;
-      if (!baza.first) baza.first = "player";
+      const card = state.hands.player.splice(index, 1)[0];
+      baza.cardsBySeat.player = card;
+      if (!baza.firstSeat) baza.firstSeat = "player";
       state.statusText = `Jugaste ${card.numero} de ${card.paloLabel}.`;
-
-      if (baza.bot) {
-        render();
-        setTimeout(resolveBaza, 650);
-      } else {
-        state.turn = "bot";
-        state.statusText = "Turno del rival...";
-        render();
-        setTimeout(botTakeTurn, 650);
-      }
+      advanceAfterCardPlayed(baza);
     }
 
-    function botPlayCard() {
-      if (!state.botHand.length) return;
+    function aiPlayCard(seat) {
+      const hand = state.hands[seat];
+      if (!hand || !hand.length) return;
       const baza = state.bazas[state.bazaIndex];
-      if (!baza || baza.bot) return;
+      if (!baza || baza.cardsBySeat[seat]) return;
 
-      state.botHand.sort((a, b) => a.power - b.power);
+      hand.sort((a, b) => a.power - b.power);
+      const playedCards = Object.values(baza.cardsBySeat);
+      const highestOnTable = playedCards.length
+        ? Math.max(...playedCards.map(c => c.power))
+        : 0;
+
       let chosenIdx = 0;
-
-      if (baza.player) {
-        const beatingIdx = state.botHand.findIndex(c => c.power > baza.player.power);
+      if (highestOnTable > 0) {
+        const beatingIdx = hand.findIndex(c => c.power > highestOnTable);
         chosenIdx = beatingIdx !== -1 ? beatingIdx : 0;
       } else {
-        chosenIdx = state.botHand.length > 1 ? 1 : 0;
+        chosenIdx = hand.length > 1 ? 1 : 0;
       }
 
-      const card = state.botHand.splice(chosenIdx, 1)[0];
-      baza.bot = card;
-      if (!baza.first) baza.first = "bot";
-      state.statusText = `El rival jugó ${card.numero} de ${card.paloLabel}.`;
-
-      if (baza.player) {
-        render();
-        setTimeout(resolveBaza, 650);
-      } else {
-        state.turn = "player";
-        state.statusText = "Tu turno: respondé con una carta.";
-        render();
-      }
+      const card = hand.splice(chosenIdx, 1)[0];
+      baza.cardsBySeat[seat] = card;
+      if (!baza.firstSeat) baza.firstSeat = seat;
+      state.statusText = `${getSeatLabel(seat)} jugó ${card.numero} de ${card.paloLabel}.`;
+      advanceAfterCardPlayed(baza);
     }
 
     function resolveBaza() {
       const baza = state.bazas[state.bazaIndex];
-      if (!baza || !baza.player || !baza.bot) return;
+      if (!baza || Object.keys(baza.cardsBySeat).length < state.seatOrder.length) return;
 
-      let winner = "tie";
-      if (baza.player.power > baza.bot.power) winner = "player";
-      else if (baza.bot.power > baza.player.power) winner = "bot";
+      let bestPower = -1;
+      let bestSeats = [];
+      for (const seat of state.seatOrder) {
+        const c = baza.cardsBySeat[seat];
+        if (!c) continue;
+        if (c.power > bestPower) {
+          bestPower = c.power;
+          bestSeats = [seat];
+        } else if (c.power === bestPower) {
+          bestSeats.push(seat);
+        }
+      }
 
-      baza.winner = winner;
-      const completedCount = state.bazas.filter(b => b.winner !== null).length;
-      const pWins = state.bazas.filter(b => b.winner === "player").length;
-      const bWins = state.bazas.filter(b => b.winner === "bot").length;
+      const teamsTied = new Set(bestSeats.map(getTeamOfSeat));
+      let winnerTeam = "tie";
+      if (teamsTied.size === 1) {
+        winnerTeam = getTeamOfSeat(bestSeats[0]);
+      }
 
-      // Caso parda en primera y ganador en segunda
-      if (completedCount === 2 && state.bazas[0].winner === "tie" && winner !== "tie") {
-        finishRound(winner, winner === "player" ? "¡Ganaste tras parda en 1.ª!" : "Rival ganó tras parda en 1.ª.");
+      baza.winnerTeam = winnerTeam;
+      const completedCount = state.bazas.filter(b => b.winnerTeam !== null).length;
+      const ellosWins = state.bazas.filter(b => b.winnerTeam === "ellos").length;
+      const botWins = state.bazas.filter(b => b.winnerTeam === "bot").length;
+
+      if (completedCount === 2 && state.bazas[0].winnerTeam === "tie" && winnerTeam !== "tie") {
+        finishRound(winnerTeam, winnerTeam === "ellos" ? "¡Ganaron tras parda en 1.ª!" : "Rivales ganaron tras parda en 1.ª.");
         return;
       }
 
-      if (pWins >= 2) {
-        finishRound("player", "¡Ganaste la mano!");
+      if (ellosWins >= 2) {
+        finishRound("ellos", state.mode === "2v2" ? "¡Ganaron la mano en pareja!" : "¡Ganaste la mano!");
         return;
       }
-      if (bWins >= 2) {
-        finishRound("bot", "El rival ganó la mano.");
+      if (botWins >= 2) {
+        finishRound("bot", state.mode === "2v2" ? "Los rivales ganaron la mano." : "El rival ganó la mano.");
         return;
       }
       if (completedCount === 3) {
-        // Si hubo parda en 3ra, gana quien ganó 1ra o quien es mano
-        const firstWinner = state.bazas[0].winner;
-        const decided = winner !== "tie"
-          ? winner
-          : (firstWinner && firstWinner !== "tie" ? firstWinner : state.manoOwner);
-        finishRound(decided, decided === "player" ? "¡Ganaste en la 3.ª baza!" : "Rival ganó en la 3.ª baza.");
+        const firstWinner = state.bazas[0].winnerTeam;
+        const decided = winnerTeam !== "tie"
+          ? winnerTeam
+          : (firstWinner && firstWinner !== "tie" ? firstWinner : getTeamOfSeat(state.manoOwner));
+        finishRound(decided, decided === "ellos" ? "¡Ganaron en la 3.ª baza!" : "Rivales ganaron en la 3.ª baza.");
         return;
       }
 
       state.bazaIndex++;
-      if (winner === "player") state.turn = "player";
-      else if (winner === "bot") state.turn = "bot";
-      else state.turn = state.manoOwner;
+      if (winnerTeam === "ellos") {
+        state.turn = state.seatOrder.find(s => getTeamOfSeat(s) === "ellos") || "player";
+      } else if (winnerTeam === "bot") {
+        state.turn = state.seatOrder.find(s => getTeamOfSeat(s) === "bot") || "bot";
+      } else {
+        state.turn = state.manoOwner;
+      }
 
       state.statusText = state.turn === "player"
         ? `Baza ${state.bazaIndex + 1}: es tu turno.`
-        : `Baza ${state.bazaIndex + 1}: turno del rival.`;
+        : `Baza ${state.bazaIndex + 1}: turno de ${getSeatLabel(state.turn)}.`;
       render();
 
-      if (state.turn === "bot" && state.phase === "playing") {
-        setTimeout(botTakeTurn, 650);
+      if (state.turn !== "player" && state.phase === "playing") {
+        setTimeout(aiTakeTurn, 650);
       }
     }
 
     function canStartEnvido() {
       const b0 = state.bazas[0];
-      return !state.envidoResolved && state.bazaIndex === 0 && !b0.player && state.phase === "playing" && !state.pendingCanto;
+      return !state.envidoResolved && state.bazaIndex === 0 && !b0.cardsBySeat.player && state.phase === "playing" && !state.pendingCanto;
     }
 
-    function calcFaltaEnvidoPoints(winnerWho) {
-      // Falta envido: puntos que le faltan al que va perdiendo (o al líder según variante; usamos puntos que le faltan al que va ganando o al rival).
-      // En variante argentina estándar: los puntos que le faltan al que está más cerca de ganar (o al puntero) para llegar a TARGET_POINTS.
-      // Si ambos están iguales, los que faltan para TARGET_POINTS.
+    function calcFaltaEnvidoPoints() {
       const leaderScore = Math.max(state.scorePlayer, state.scoreBot);
-      const ptsToWin = Math.max(1, TARGET_POINTS - leaderScore);
-      return ptsToWin;
+      return Math.max(1, TARGET_POINTS - leaderScore);
     }
 
     function cantoLabel(type) {
@@ -1106,7 +1445,6 @@
       return type;
     }
 
-    // Devuelve qué cantos de envido puede subir quien responde un canto de envido actual
     function getAvailableEnvidoRaises(currentType) {
       const ch = state.envidoChain;
       const raises = [];
@@ -1154,32 +1492,47 @@
       }
     }
 
+    function bestTeamEnvido(team) {
+      const seats = state.seatOrder.filter(s => getTeamOfSeat(s) === team);
+      let best = 0;
+      let bestSeat = seats[0];
+      for (const s of seats) {
+        const val = calcEnvido(state.hands[s] || []);
+        if (val > best) {
+          best = val;
+          bestSeat = s;
+        }
+      }
+      return { val: best, seat: bestSeat };
+    }
+
     function resolveEnvidoWinner() {
-      const pEnv = calcEnvido(state.playerHand);
-      const bEnv = calcEnvido(state.botHand);
-      const pWins = pEnv > bEnv || (pEnv === bEnv && state.manoOwner === "player");
-      const winner = pWins ? "player" : "bot";
+      const ellosBest = bestTeamEnvido("ellos");
+      const botBest = bestTeamEnvido("bot");
+      const manoTeam = getTeamOfSeat(state.manoOwner);
+      const ellosWins = ellosBest.val > botBest.val || (ellosBest.val === botBest.val && manoTeam === "ellos");
+      const winnerTeam = ellosWins ? "ellos" : "bot";
       const ch = state.envidoChain;
       const pts = ch.lastCantoPoints === "falta"
-        ? calcFaltaEnvidoPoints(winner)
+        ? calcFaltaEnvidoPoints()
         : (ch.accumulatedPoints + ch.lastCantoPoints);
 
       state.envidoResolved = true;
       state.pendingCanto = null;
-      state.statusText = `Envido: Vos ${pEnv} vs Rival ${bEnv} → ${winner === "player" ? `¡Ganás +${pts} pts!` : `Rival gana +${pts} pts.`}`;
-      if (addScore(winner, pts)) return;
+      state.statusText = `Envido: Nosotros ${ellosBest.val} vs Rivales ${botBest.val} → ${winnerTeam === "ellos" ? `¡Ganamos +${pts} pts!` : `Rivales ganan +${pts} pts.`}`;
+      if (addScore(winnerTeam, pts)) return;
       resumeAfterEnvido();
     }
 
-    function resolveEnvidoDecline(declinerWho) {
-      const winner = declinerWho === "player" ? "bot" : "player";
+    function resolveEnvidoDecline(declinerTeam) {
+      const winnerTeam = declinerTeam === "ellos" ? "bot" : "ellos";
       const pts = state.envidoChain.declinePoints || 1;
       state.envidoResolved = true;
       state.pendingCanto = null;
-      state.statusText = declinerWho === "player"
-        ? `No quisiste el Envido (+${pts} pt${pts > 1 ? "s" : ""} para el rival).`
-        : `El rival no quiso el Envido (+${pts} pt${pts > 1 ? "s" : ""} para vos).`;
-      if (addScore(winner, pts)) return;
+      state.statusText = declinerTeam === "ellos"
+        ? `No quisieron el Envido (+${pts} pt${pts > 1 ? "s" : ""} para rivales).`
+        : `Los rivales no quisieron el Envido (+${pts} pt${pts > 1 ? "s" : ""} para vos).`;
+      if (addScore(winnerTeam, pts)) return;
       resumeAfterEnvido();
     }
 
@@ -1187,7 +1540,7 @@
       if (state.phase !== "playing") return false;
       if (state.trucoLevel >= 3) return false;
       if (state.trucoLevel === 0) return true;
-      return state.trucoOwner === "player";
+      return state.trucoOwner === "ellos";
     }
 
     function trucoName(level) {
@@ -1206,18 +1559,18 @@
         if (!canStartEnvido()) return;
         applyEnvidoCantoToChain(type, false);
         state.pendingCanto = { type, by: "player" };
-        state.statusText = `¡Cantaste ${cantoLabel(type).toUpperCase()}! Esperando al rival...`;
+        state.statusText = `¡Cantaste ${cantoLabel(type).toUpperCase()}! Esperando respuesta...`;
         render();
-        setTimeout(botRespondToCanto, 650);
+        setTimeout(aiRespondToCanto, 650);
         return;
       }
       if (type === "truco" && !canCallTruco()) return;
 
       const nextTrucoLevel = state.trucoLevel + 1;
       state.pendingCanto = { type, by: "player", nextTrucoLevel };
-      state.statusText = `¡Cantaste ${trucoName(nextTrucoLevel).toUpperCase()}! Esperando al rival...`;
+      state.statusText = `¡Cantaste ${trucoName(nextTrucoLevel).toUpperCase()}! Esperando respuesta...`;
       render();
-      setTimeout(botRespondToCanto, 650);
+      setTimeout(aiRespondToCanto, 650);
     }
 
     function playerRaiseEnvido(raiseType) {
@@ -1226,43 +1579,44 @@
       applyEnvidoCantoToChain(raiseType, true);
       state.pendingCanto = { type: raiseType, by: "player" };
       state.phase = "playing";
-      state.statusText = `¡Cantaste ${cantoLabel(raiseType).toUpperCase()}! Esperando al rival...`;
+      state.statusText = `¡Cantaste ${cantoLabel(raiseType).toUpperCase()}! Esperando respuesta...`;
       render();
-      setTimeout(botRespondToCanto, 650);
+      setTimeout(aiRespondToCanto, 650);
     }
 
-    function botRespondToCanto() {
+    function aiRespondToCanto() {
       const canto = state.pendingCanto;
       if (!canto) return;
+      const responderSeat = state.turn !== "player" ? state.turn : (state.seatOrder.find(s => s !== "player") || "bot");
+      const responderTeam = getTeamOfSeat(responderSeat);
 
       if (isEnvidoCantoType(canto.type)) {
-        const botEnv = calcEnvido(state.botHand);
+        const aiEnv = calcEnvido(state.hands[responderSeat] || []);
         const raises = getAvailableEnvidoRaises(canto.type);
 
-        // Si el bot tiene muy buen envido y hay subida disponible, puede subir (Real Envido o Falta Envido)
-        if (botEnv >= 31 && raises.includes("falta_envido") && Math.random() < 0.35) {
+        if (aiEnv >= 31 && raises.includes("falta_envido") && Math.random() < 0.35) {
           applyEnvidoCantoToChain("falta_envido", true);
-          state.pendingCanto = { type: "falta_envido", by: "bot" };
+          state.pendingCanto = { type: "falta_envido", by: responderSeat };
           state.phase = "awaiting_player";
-          state.statusText = "¡El rival cantó FALTA ENVIDO!";
+          state.statusText = `¡${getSeatLabel(responderSeat)} cantó FALTA ENVIDO!`;
           render();
           return;
         }
-        if (botEnv >= 28 && raises.includes("real_envido") && Math.random() < 0.45) {
+        if (aiEnv >= 28 && raises.includes("real_envido") && Math.random() < 0.45) {
           applyEnvidoCantoToChain("real_envido", true);
-          state.pendingCanto = { type: "real_envido", by: "bot" };
+          state.pendingCanto = { type: "real_envido", by: responderSeat };
           state.phase = "awaiting_player";
-          state.statusText = "¡El rival cantó REAL ENVIDO!";
+          state.statusText = `¡${getSeatLabel(responderSeat)} cantó REAL ENVIDO!`;
           render();
           return;
         }
 
         const threshold = canto.type === "falta_envido" ? 29 : (canto.type === "real_envido" ? 25 : 22);
         const bluffChance = canto.type === "falta_envido" ? 0.15 : (canto.type === "real_envido" ? 0.3 : 0.45);
-        const accepts = botEnv >= threshold || Math.random() < bluffChance;
+        const accepts = aiEnv >= threshold || Math.random() < bluffChance;
 
         if (!accepts) {
-          resolveEnvidoDecline("bot");
+          resolveEnvidoDecline(responderTeam);
           return;
         }
         resolveEnvidoWinner();
@@ -1270,48 +1624,53 @@
       }
 
       if (canto.type === "truco") {
-        const maxPower = state.botHand.length ? Math.max(...state.botHand.map(c => c.power)) : 7;
+        const hand = state.hands[responderSeat] || [];
+        const maxPower = hand.length ? Math.max(...hand.map(c => c.power)) : 7;
         const accepts = maxPower >= 8 || Math.random() < 0.4;
         state.pendingCanto = null;
 
         if (!accepts) {
-          finishRound("player", `El rival no quiso el ${trucoName(canto.nextTrucoLevel)}`);
+          finishRound("ellos", `${getSeatLabel(responderSeat)} no quiso el ${trucoName(canto.nextTrucoLevel)}`);
           return;
         }
 
         state.trucoLevel = canto.nextTrucoLevel;
-        state.trucoOwner = "bot";
-        state.statusText = `El rival dijo QUIERO (${trucoName(state.trucoLevel)} = ${currentTrucoPoints()} pts).`;
+        state.trucoOwner = responderTeam;
+        state.statusText = `${getSeatLabel(responderSeat)} dijo QUIERO (${trucoName(state.trucoLevel)} = ${currentTrucoPoints()} pts).`;
         render();
-        if (state.turn === "bot") setTimeout(botTakeTurn, 650);
+        if (state.turn !== "player") setTimeout(aiTakeTurn, 650);
       }
     }
 
-    function botTakeTurn() {
-      if (state.phase !== "playing" || state.turn !== "bot") return;
+    function aiTakeTurn() {
+      const seat = state.turn;
+      if (state.phase !== "playing" || seat === "player") return;
+      const hand = state.hands[seat] || [];
+      const team = getTeamOfSeat(seat);
 
-      const botEnv = calcEnvido(state.botHand);
-      if (canStartEnvido() && botEnv >= 26 && Math.random() < 0.55) {
-        const openType = botEnv >= 30 && Math.random() < 0.4 ? "real_envido" : "envido";
+      const aiEnv = calcEnvido(hand);
+      if (canStartEnvido() && team === "bot" && aiEnv >= 26 && Math.random() < 0.55) {
+        const openType = aiEnv >= 30 && Math.random() < 0.4 ? "real_envido" : "envido";
         applyEnvidoCantoToChain(openType, false);
-        state.pendingCanto = { type: openType, by: "bot" };
+        state.pendingCanto = { type: openType, by: seat };
         state.phase = "awaiting_player";
-        state.statusText = `¡El rival cantó ${cantoLabel(openType).toUpperCase()}!`;
+        state.statusText = `¡${getSeatLabel(seat)} cantó ${cantoLabel(openType).toUpperCase()}!`;
         render();
         return;
       }
 
-      const maxPower = state.botHand.length ? Math.max(...state.botHand.map(c => c.power)) : 0;
-      if (canCallTruco() && maxPower >= 11 && Math.random() < 0.45) {
+      const maxPower = hand.length ? Math.max(...hand.map(c => c.power)) : 0;
+      const canAiTruco = state.trucoLevel < 3 && (state.trucoLevel === 0 || state.trucoOwner === team);
+      if (canAiTruco && team === "bot" && maxPower >= 11 && Math.random() < 0.45) {
         const nextLvl = state.trucoLevel + 1;
-        state.pendingCanto = { type: "truco", by: "bot", nextTrucoLevel: nextLvl };
+        state.pendingCanto = { type: "truco", by: seat, nextTrucoLevel: nextLvl };
         state.phase = "awaiting_player";
-        state.statusText = `¡El rival cantó ${trucoName(nextLvl).toUpperCase()}!`;
+        state.statusText = `¡${getSeatLabel(seat)} cantó ${trucoName(nextLvl).toUpperCase()}!`;
         render();
         return;
       }
 
-      botPlayCard();
+      aiPlayCard(seat);
     }
 
     function playerCallEnvidoPrimero(envType = "envido") {
@@ -1322,7 +1681,7 @@
       state.phase = "playing";
       state.statusText = `¡El envido está primero! Cantaste ${cantoLabel(envType).toUpperCase()}...`;
       render();
-      setTimeout(botRespondToCanto, 650);
+      setTimeout(aiRespondToCanto, 650);
     }
 
     function resumeAfterEnvido() {
@@ -1331,13 +1690,13 @@
         state.deferredTrucoCanto = null;
         state.pendingCanto = trucoPendiente;
         state.phase = "awaiting_player";
-        state.statusText += " • Sigue pendiente el TRUCO del rival:";
+        state.statusText += " • Sigue pendiente el TRUCO:";
         render();
         return;
       }
       render();
-      if (state.turn === "bot" && state.phase === "playing") {
-        setTimeout(botTakeTurn, 700);
+      if (state.turn !== "player" && state.phase === "playing") {
+        setTimeout(aiTakeTurn, 700);
       }
     }
 
@@ -1349,7 +1708,7 @@
 
       if (isEnvidoCantoType(canto.type)) {
         if (!accept) {
-          resolveEnvidoDecline("player");
+          resolveEnvidoDecline("ellos");
           return;
         }
         resolveEnvidoWinner();
@@ -1358,14 +1717,14 @@
 
       if (canto.type === "truco") {
         if (!accept) {
-          finishRound("bot", `No quisiste el ${trucoName(canto.nextTrucoLevel)}`);
+          finishRound("bot", `No quisieron el ${trucoName(canto.nextTrucoLevel)}`);
           return;
         }
         state.trucoLevel = canto.nextTrucoLevel;
-        state.trucoOwner = "player";
-        state.statusText = `Dijiste QUIERO (${trucoName(state.trucoLevel)} = ${currentTrucoPoints()} pts).`;
+        state.trucoOwner = "ellos";
+        state.statusText = `Dijeron QUIERO (${trucoName(state.trucoLevel)} = ${currentTrucoPoints()} pts).`;
         render();
-        if (state.turn === "bot") setTimeout(botTakeTurn, 650);
+        if (state.turn !== "player") setTimeout(aiTakeTurn, 650);
       }
     }
 
@@ -1414,12 +1773,12 @@
       state.bazas.forEach((baza, idx) => {
         const col = document.createElement("div");
         const isCurrent = idx === state.bazaIndex && state.phase === "playing";
-        col.className = `baza-col ${isCurrent ? "current-baza" : ""} ${baza.winner === "player" ? "won-player" : ""} ${baza.winner === "bot" ? "won-bot" : ""}`;
+        col.className = `baza-col ${isCurrent ? "current-baza" : ""} ${baza.winnerTeam === "ellos" ? "won-player" : ""} ${baza.winnerTeam === "bot" ? "won-bot" : ""}`;
 
         let badgeHtml = "";
-        if (baza.winner === "player") badgeHtml = `<span class="baza-badge badge-player">Vos</span>`;
-        else if (baza.winner === "bot") badgeHtml = `<span class="baza-badge badge-bot">Rival</span>`;
-        else if (baza.winner === "tie") badgeHtml = `<span class="baza-badge badge-tie">Parda</span>`;
+        if (baza.winnerTeam === "ellos") badgeHtml = `<span class="baza-badge badge-player">Nosotros</span>`;
+        else if (baza.winnerTeam === "bot") badgeHtml = `<span class="baza-badge badge-bot">Rivales</span>`;
+        else if (baza.winnerTeam === "tie") badgeHtml = `<span class="baza-badge badge-tie">Parda</span>`;
 
         const header = document.createElement("div");
         header.className = "baza-header";
@@ -1429,21 +1788,17 @@
         const stack = document.createElement("div");
         stack.className = "baza-stack";
 
-        if (!baza.player && !baza.bot) {
+        const playedEntries = state.seatOrder.filter(s => Boolean(baza.cardsBySeat[s]));
+        if (!playedEntries.length) {
           stack.innerHTML = `<div class="baza-empty-guide">${idx + 1}</div>`;
         } else {
-          if (baza.bot) {
-            const botCardEl = renderCard(baza.bot, { tableMode: true });
-            botCardEl.classList.add("played-bot", baza.first === "bot" ? "played-first" : "played-second");
-            botCardEl.title = `Rival: ${baza.bot.numero} de ${baza.bot.paloLabel}`;
-            stack.appendChild(botCardEl);
-          }
-          if (baza.player) {
-            const playerCardEl = renderCard(baza.player, { tableMode: true });
-            playerCardEl.classList.add("played-player", baza.first === "player" ? "played-first" : "played-second");
-            playerCardEl.title = `Vos: ${baza.player.numero} de ${baza.player.paloLabel}`;
-            stack.appendChild(playerCardEl);
-          }
+          playedEntries.forEach((seat, posIdx) => {
+            const card = baza.cardsBySeat[seat];
+            const cardEl = renderCard(card, { tableMode: true });
+            cardEl.classList.add(`played-seat-${posIdx}`);
+            cardEl.title = `${getSeatLabel(seat)}: ${card.numero} de ${card.paloLabel}`;
+            stack.appendChild(cardEl);
+          });
         }
 
         col.appendChild(stack);
@@ -1451,22 +1806,44 @@
       });
     }
 
+    function renderTopSeats() {
+      const container = document.getElementById("topSeatsArea");
+      container.innerHTML = "";
+
+      const upperSeats = state.mode === "2v2"
+        ? ["bot1", "mate", "bot2"]
+        : ["bot"];
+
+      upperSeats.forEach((seat) => {
+        const box = document.createElement("div");
+        box.className = `seat-mini-box ${state.turn === seat && state.phase === "playing" ? "turn-glow" : ""}`;
+        const count = (state.hands[seat] || []).length;
+        const manoMark = state.manoOwner === seat ? " • Mano" : "";
+
+        const pill = document.createElement("div");
+        pill.className = "seat-pill";
+        pill.textContent = `${getSeatLabel(seat)} (${count})${manoMark}`;
+
+        const cardsRow = document.createElement("div");
+        cardsRow.className = state.mode === "2v2" ? "mini-cards-row" : "rival-hand";
+        for (let i = 0; i < count; i++) {
+          cardsRow.appendChild(renderCardBack());
+        }
+
+        box.append(pill, cardsRow);
+        container.appendChild(box);
+      });
+    }
+
     function render() {
       document.getElementById("scorePlayer").textContent = state.scorePlayer;
       document.getElementById("scoreBot").textContent = state.scoreBot;
-      document.getElementById("boxPlayer").classList.toggle("active-mano", state.manoOwner === "player");
-      document.getElementById("boxBot").classList.toggle("active-mano", state.manoOwner === "bot");
+      document.getElementById("boxPlayer").classList.toggle("active-mano", getTeamOfSeat(state.manoOwner) === "ellos");
+      document.getElementById("boxBot").classList.toggle("active-mano", getTeamOfSeat(state.manoOwner) === "bot");
       document.getElementById("ptsMetaLabel").textContent =
-        `A ${TARGET_POINTS} pts • Mano: ${state.manoOwner === "player" ? "Vos" : "Rival"}`;
+        `${state.mode.toUpperCase()} a ${TARGET_POINTS} • Mano: ${getSeatLabel(state.manoOwner)}`;
 
-      // Cartas del rival
-      const botHandEl = document.getElementById("botHand");
-      botHandEl.innerHTML = "";
-      for (let i = 0; i < state.botHand.length; i++) {
-        botHandEl.appendChild(renderCardBack());
-      }
-      document.getElementById("rivalInfo").textContent =
-        `Rival • ${state.botHand.length} carta${state.botHand.length === 1 ? "" : "s"}`;
+      renderTopSeats();
 
       // Mesa y 3 bazas
       document.getElementById("statusBanner").textContent = state.statusText;
@@ -1476,11 +1853,12 @@
         state.trucoLevel === 0 ? "Mano vale: 1 pt" : `${trucoName(state.trucoLevel)}: ${currentTrucoPoints()} pts`;
 
       // Mano del jugador
-      document.getElementById("envidoPointsLabel").textContent = `Envido: ${calcEnvido(state.playerHand)}`;
+      const pHand = state.hands.player || [];
+      document.getElementById("envidoPointsLabel").textContent = `Envido: ${calcEnvido(pHand)}`;
       const pHandEl = document.getElementById("playerHand");
       pHandEl.innerHTML = "";
       const canPlayNow = state.phase === "playing" && state.turn === "player";
-      state.playerHand.forEach((card, idx) => {
+      pHand.forEach((card, idx) => {
         pHandEl.appendChild(renderCard(card, {
           clickable: canPlayNow,
           onClick: () => playerPlayCard(idx)
@@ -1623,7 +2001,9 @@
       document.getElementById("modalOverlay").classList.remove("show");
     }
 
+    state.seatOrder = ["player", "bot"];
     newMatch();
+    openStartMenu();
   </script>
 </body>
 </html>
