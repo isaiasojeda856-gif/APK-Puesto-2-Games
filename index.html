@@ -1074,7 +1074,11 @@
     function openStartMenu() {
       selectGameMode(state.mode);
       selectTargetPoints(TARGET_POINTS);
-      document.getElementById("startScreen").classList.remove("hidden");
+      const menuEl = document.getElementById("startScreen");
+      if (menuEl) {
+        menuEl.classList.remove("hidden");
+        menuEl.style.display = "flex";
+      }
     }
 
     function launchGameFromMenu() {
@@ -1083,10 +1087,12 @@
       state.seatOrder = state.mode === "2v2"
         ? ["player", "bot1", "mate", "bot2"]
         : ["player", "bot"];
-      document.getElementById("startScreen").classList.add("hidden");
-      state.seatOrder = ["player", "bot"];
-    newMatch();
-    openStartMenu();
+      const menuEl = document.getElementById("startScreen");
+      if (menuEl) {
+        menuEl.classList.add("hidden");
+        menuEl.style.display = "none";
+      }
+      newMatch();
     }
 
     function getSuitSVG(palo, mini = false) {
