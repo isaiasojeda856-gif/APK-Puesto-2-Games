@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Truco Argentino - WebView</title>
+  <style>
+    :root {
+      --felt-1: #0f5132;
+      --felt-2: #0a3622;
+      --panel-bg: rgba(10, 22, 17, 0.86);
+      --panel-border: rgba(255, 255, 255, 0.14);
+      --gold: #f5c542;
+      --gold-soft: rgba(245, 197, 66, 0.18);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --accent: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 35%, var(--felt-1), var(--felt-2) 78%);
+      color: var(--text);
+    }
+
+    .app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 12px 12px;
+      gap: 8px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Cabecera y tanteador */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      backdrop-filter: blur(6px);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--gold);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-box {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 4px 10px;
+      min-width: 64px;
+    }
+
+    .score-box.active-mano {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(245, 197, 66, 0.35);
+    }
+
+    .score-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .score-val {
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .btn-mini {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-mini:active {
+      transform: scale(0.96);
+    }
+
+    /* Zona del rival */
+    .rival-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .zone-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.28);
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hand-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      min-height: 98px;
+    }
+
+    /* Mesa central (baza y estado) */
+    .table-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 10px;
+      position: relative;
+    }
+
+    .status-banner {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 14px;
+      border-radius: 999px;
+      max-width: 96%;
+    }
+
+    .trick-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      min-height: 112px;
+      width: 100%;
+    }
+
+    .slot-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 78px;
+    }
+
+    .slot-caption {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .empty-slot {
+      width: 68px;
+      height: 98px;
+      border-radius: 10px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .baza-dots {
+      display: flex;
+      gap: 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .baza-pill {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Cartas españolas SVG / HTML */
+    .card {
+      width: 68px;
+      height: 98px;
+      border-radius: 10px;
+      background: #fffef9;
+      color: #111827;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 5px 6px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .card.small {
+      width: 62px;
+      height: 90px;
+      padding: 4px 5px;
+    }
+
+    .card.playable:hover,
+    .card.playable:active {
+      transform: translateY(-7px);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.45);
+      border-color: var(--gold);
+    }
+
+    .card.disabled {
+      opacity: 0.72;
+      cursor: default;
+    }
+
+    .card.back {
+      background: linear-gradient(135deg, #1e3a8a, #172554);
+      border: 2px solid #f8fafc;
+      cursor: default;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card.back::after {
+      content: "✦";
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 1.4rem;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .card-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .card-suit-icon {
+      font-size: 1.35rem;
+    }
+
+    .card-palo-txt {
+      font-size: 0.56rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-top: 2px;
+    }
+
+    .card-bot {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-align: right;
+      line-height: 1;
+    }
+
+    .palo-espada { color: #0f172a; }
+    .palo-basto  { color: #166534; }
+    .palo-oro    { color: #b45309; }
+    .palo-copa   { color: #b91c1c; }
+
+    /* Controles y mano del jugador */
+    .player-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 8px 10px 10px;
+    }
+
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .envido-tag {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .btn-act {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: #2563eb;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn-act:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-act:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-envido { background: #d97706; }
+    .btn-truco   { background: #dc2626; }
+    .btn-ir      { background: #475569; }
+    .btn-accept  { background: #16a34a; }
+    .btn-decline { background: #b91c1c; }
+
+    /* Modal de fin de partida o reglas */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 18px;
+      max-width: 420px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal h2 {
+      font-size: 1.15rem;
+      color: var(--gold);
+    }
+
+    .modal p, .modal li {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .modal ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #111827;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Cabecera y tanteador -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-title">🃏 TRUCO ARGENTINO</span>
+        <span class="brand-sub" id="ptsMetaLabel">A 15 puntos • Mano: Vos</span>
+      </div>
+      <div class="scoreboard">
+        <div class="score-box" id="boxPlayer">
+          <div class="score-label">Vos</div>
+          <div class="score-val" id="scorePlayer">0</div>
+        </div>
+        <div class="score-box" id="boxBot">
+          <div class="score-label">Rival</div>
+          <div class="score-val" id="scoreBot">0</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <button class="btn-mini" onclick="toggleRules(true)" title="Reglas">?</button>
+        <button class="btn-mini" onclick="newMatch()" title="Nueva partida">↻</button>
+      </div>
+    </header>
+
+    <!-- Rival -->
+    <section class="rival-zone">
+      <div class="zone-tag" id="rivalInfo">Rival (IA) • 3 cartas</div>
+      <div class="hand-row" id="botHand"></div>
+    </section>
+
+    <!-- Mesa central -->
+    <main class="table-center">
+      <div class="status-banner" id="statusBanner">Repartiendo cartas...</div>
+
+      <div class="trick-area">
+        <div class="slot-box">
+          <span class="slot-caption">Tu carta</span>
+          <div id="playerPlayedSlot" class="empty-slot">Vacío</div>
+        </div>
+        <div class="slot-box">
+          <span class="slot-caption">Rival</span>
+          <div id="botPlayedSlot" class="empty-slot">Vacío</div>
+        </div>
+      </div>
+
+      <div class="baza-dots">
+        <span class="baza-pill" id="bazaStatus">Baza 1 de 3</span>
+        <span class="baza-pill" id="trucoMultiplierLabel">Vale: 1 pt</span>
+      </div>
+    </main>
+
+    <!-- Jugador y acciones -->
+    <section class="player-zone">
+      <div class="player-header">
+        <span>Tu mano (tocá una carta para jugar)</span>
+        <span class="envido-tag" id="envidoPointsLabel">Envido: 0</span>
+      </div>
+
+      <div class="action-bar" id="actionBar"></div>
+
+      <div class="hand-row" id="playerHand"></div>
+    </section>
+  </div>
+
+  <!-- Modal de reglas o victoria -->
+  <div class="overlay" id="modalOverlay">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script>
+    const TARGET_POINTS = 15;
+    const PALOS = [
+      { id: "espada", label: "Espada", icon: "⚔️", cls: "palo-espada" },
+      { id: "basto",  label: "Basto",  icon: "🌿", cls: "palo-basto" },
+      { id: "oro",    label: "Oro",    icon: "🪙", cls: "palo-oro" },
+      { id: "copa",   label: "Copa",   icon: "🏆", cls: "palo-copa" }
+    ];
+    const NUMEROS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
+
+    const state = {
+      scorePlayer: 0,
+      scoreBot: 0,
+      manoOwner: "player", // "player" | "bot"
+      turn: "player",      // "player" | "bot"
+      phase: "playing",    // "playing" | "awaiting_player" | "round_over" | "match_over"
+      pendingCanto: null,  // { type: "envido"|"real_envido"|"falta_envido"|"truco"|"retruco"|"vale_cuatro", by: "player"|"bot", points: number }
+      envidoResolved: false,
+      envidoPointsEarned: 0,
+      trucoLevel: 0,       // 0 = sin cantar, 1 = truco (2 pts), 2 = retruco (3 pts), 3 = vale cuatro (4 pts)
+      trucoOwner: null,    // quien tiene el derecho de subir el truco
+      playerHand: [],
+      botHand: [],
+      playerPlayed: null,
+      botPlayed: null,
+      bazaIndex: 0,
+      bazaWinners: [],   // "player" | "bot" | "tie"
+      statusText: ""
+    };
+
+    function getTrucoPower(card) {
+      if (card.numero === 1 && card.palo === "espada") return 14;
+      if (card.numero === 1 && card.palo === "basto")  return 13;
+      if (card.numero === 7 && card.palo === "espada") return 12;
+      if (card.numero === 7 && card.palo === "oro")    return 11;
+      if (card.numero === 3) return 10;
+      if (card.numero === 2) return 9;
+      if (card.numero === 1) return 8; // 1 de oro o 1 de copa
+      if (card.numero === 12) return 7;
+      if (card.numero === 11) return 6;
+      if (card.numero === 10) return 5;
+      if (card.numero === 7) return 4; // 7 de basto o 7 de copa
+      if (card.numero === 6) return 3;
+      if (card.numero === 5) return 2;
+      return 1; // 4
+    }
+
+    function calcEnvido(hand) {
+      const envVal = (n) => (n >= 10 ? 0 : n);
+      const byPalo = {};
+      for (const c of hand) {
+        if (!byPalo[c.palo]) byPalo[c.palo] = [];
+        byPalo[c.palo].push(envVal(c.numero));
+      }
+      let best = 0;
+      for (const palo of Object.keys(byPalo)) {
+        const vals = byPalo[palo].sort((a, b) => b - a);
+        if (vals.length >= 2) {
+          best = Math.max(best, 20 + vals[0] + vals[1]);
+        } else if (vals.length === 1) {
+          best = Math.max(best, vals[0]);
+        }
+      }
+      return best;
+    }
+
+    function buildDeck() {
+      const deck = [];
+      for (const p of PALOS) {
+        for (const n of NUMEROS) {
+          deck.push({
+            id: `${n}_${p.id}`,
+            numero: n,
+            palo: p.id,
+            paloLabel: p.label,
+            paloIcon: p.icon,
+            paloCls: p.cls,
+            power: getTrucoPower({ numero: n, palo: p.id })
+          });
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function newMatch() {
+      state.scorePlayer = 0;
+      state.scoreBot = 0;
+      state.manoOwner = Math.random() < 0.5 ? "player" : "bot";
+      closeModal();
+      startRound();
+    }
+
+    function startRound() {
+      const deck = buildDeck();
+      state.playerHand = deck.slice(0, 3);
+      state.botHand = deck.slice(3, 6);
+      state.playerPlayed = null;
+      state.botPlayed = null;
+      state.bazaIndex = 0;
+      state.bazaWinners = [];
+      state.pendingCanto = null;
+      state.envidoResolved = false;
+      state.envidoPointsEarned = 0;
+      state.trucoLevel = 0;
+      state.trucoOwner = null;
+      state.phase = "playing";
+      state.turn = state.manoOwner;
+      state.statusText = state.turn === "player"
+        ? "Tu turno: jugá una carta o cantá."
+        : "El rival es mano y está pensando...";
+      render();
+      if (state.turn === "bot") {
+        setTimeout(botTakeTurn, 650);
+      }
+    }
+
+    function currentTrucoPoints() {
+      if (state.trucoLevel === 0) return 1;
+      if (state.trucoLevel === 1) return 2;
+      if (state.trucoLevel === 2) return 3;
+      return 4;
+    }
+
+    function addScore(who, pts) {
+      if (who === "player") {
+        state.scorePlayer = Math.min(TARGET_POINTS, state.scorePlayer + pts);
+      } else {
+        state.scoreBot = Math.min(TARGET_POINTS, state.scoreBot + pts);
+      }
+      if (state.scorePlayer >= TARGET_POINTS || state.scoreBot >= TARGET_POINTS) {
+        state.phase = "match_over";
+        render();
+        showMatchOverModal();
+        return true;
+      }
+      return false;
+    }
+
+    function finishRound(winner, reasonText) {
+      state.phase = "round_over";
+      const pts = currentTrucoPoints();
+      state.statusText = `${reasonText} (+${pts} pt${pts > 1 ? "s" : ""})`;
+      render();
+      const endedMatch = addScore(winner, pts);
+      if (!endedMatch) {
+        setTimeout(() => {
+          state.manoOwner = state.manoOwner === "player" ? "bot" : "player";
+          startRound();
+        }, 1500);
+      }
+    }
+
+    function playerPlayCard(index) {
+      if (state.phase !== "playing" || state.turn !== "player") return;
+      const card = state.playerHand.splice(index, 1)[0];
+      state.playerPlayed = card;
+      state.statusText = `Jugaste ${card.numero} de ${card.paloLabel}.`;
+
+      if (state.botPlayed) {
+        render();
+        setTimeout(resolveBaza, 650);
+      } else {
+        state.turn = "bot";
+        state.statusText = "Turno del rival...";
+        render();
+        setTimeout(botTakeTurn, 650);
+      }
+    }
+
+    function botPlayCard() {
+      if (!state.botHand.length) return;
+      // Estrategia simple: si va ganando la baza o tiene cartas altas, tira acorde a la situación
+      state.botHand.sort((a, b) => a.power - b.power);
+      let chosenIdx = 0;
+
+      if (state.playerPlayed) {
+        const beatingIdx = state.botHand.findIndex(c => c.power > state.playerPlayed.power);
+        if (beatingIdx !== -1) {
+          chosenIdx = beatingIdx;
+        } else {
+          chosenIdx = 0; // sacrifica la más baja
+        }
+      } else {
+        // Abre con carta media si tiene más de una
+        chosenIdx = state.botHand.length > 1 ? 1 : 0;
+      }
+
+      const card = state.botHand.splice(chosenIdx, 1)[0];
+      state.botPlayed = card;
+      state.statusText = `El rival jugó ${card.numero} de ${card.paloLabel}.`;
+
+      if (state.playerPlayed) {
+        render();
+        setTimeout(resolveBaza, 650);
+      } else {
+        state.turn = "player";
+        state.statusText = "Tu turno: respondé con una carta.";
+        render();
+      }
+    }
+
+    function resolveBaza() {
+      if (!state.playerPlayed || !state.botPlayed) return;
+      let winner = "tie";
+      if (state.playerPlayed.power > state.botPlayed.power) winner = "player";
+      else if (state.botPlayed.power > state.playerPlayed.power) winner = "bot";
+
+      state.bazaWinners.push(winner);
+      state.bazaIndex++;
+      state.playerPlayed = null;
+      state.botPlayed = null;
+
+      const pWins = state.bazaWinners.filter(w => w === "player").length;
+      const bWins = state.bazaWinners.filter(w => w === "bot").length;
+
+      if (pWins >= 2) {
+        finishRound("player", "¡Ganaste la mano!");
+        return;
+      }
+      if (bWins >= 2) {
+        finishRound("bot", "El rival ganó la mano.");
+        return;
+      }
+      if (state.bazaWinners.length === 3) {
+        // Si hubo empate decisivo, gana quien fue mano
+        const decided = winner === "tie" ? state.manoOwner : winner;
+        finishRound(decided, decided === "player" ? "¡Ganaste en la 3.ª baza!" : "Rival ganó en la 3.ª baza.");
+        return;
+      }
+
+      // Quién empieza la siguiente baza
+      if (winner === "player") state.turn = "player";
+      else if (winner === "bot") state.turn = "bot";
+      else state.turn = state.manoOwner;
+
+      state.statusText = state.turn === "player"
+        ? `Baza ${state.bazaIndex + 1}: es tu turno.`
+        : `Baza ${state.bazaIndex + 1}: turno del rival.`;
+      render();
+
+      if (state.turn === "bot" && state.phase === "playing") {
+        setTimeout(botTakeTurn, 650);
+      }
+    }
+
+    function canCallEnvido() {
+      return !state.envidoResolved && state.bazaIndex === 0 && !state.playerPlayed && !state.botPlayed && state.phase === "playing";
+    }
+
+    function canCallTruco() {
+      if (state.phase !== "playing") return false;
+      if (state.trucoLevel >= 3) return false;
+      if (state.trucoLevel === 0) return true;
+      return state.trucoOwner === "player";
+    }
+
+    function playerCallCanto(type) {
+      if (state.phase !== "playing") return;
+      if (type === "envido" && !canCallEnvido()) return;
+      if (type === "truco" && !canCallTruco()) return;
+
+      const nextTrucoLevel = type === "truco" ? state.trucoLevel + 1 : state.trucoLevel;
+      state.pendingCanto = {
+        type,
+        by: "player",
+        nextTrucoLevel
+      };
+      state.statusText = type === "envido"
+        ? "¡Cantaste ENVIDO! Esperando al rival..."
+        : `¡Cantaste ${trucoName(nextTrucoLevel).toUpperCase()}! Esperando al rival...`;
+      render();
+
+      setTimeout(botRespondToCanto, 650);
+    }
+
+    function trucoName(level) {
+      if (level === 1) return "Truco";
+      if (level === 2) return "Retruco";
+      return "Vale Cuatro";
+    }
+
+    function botRespondToCanto() {
+      const canto = state.pendingCanto;
+      if (!canto) return;
+
+      if (canto.type === "envido") {
+        const botEnv = calcEnvido(state.botHand);
+        const accepts = botEnv >= 22 || Math.random() < 0.45;
+        state.pendingCanto = null;
+        state.envidoResolved = true;
+
+        if (!accepts) {
+          state.statusText = "El rival no quiso el Envido (+1 pt para vos).";
+          render();
+          if (addScore("player", 1)) return;
+          if (state.turn === "bot") setTimeout(botTakeTurn, 600);
+          return;
+        }
+
+        const pEnv = calcEnvido(state.playerHand);
+        // En envido empatado gana quien es mano
+        const pWinsEnv = pEnv > botEnv || (pEnv === botEnv && state.manoOwner === "player");
+        const winner = pWinsEnv ? "player" : "bot";
+        state.statusText = `Envido: Vos ${pEnv} vs Rival ${botEnv} → ${winner === "player" ? "¡Ganás +2 pts!" : "Rival gana +2 pts."}`;
+        render();
+        if (addScore(winner, 2)) return;
+        if (state.turn === "bot") setTimeout(botTakeTurn, 700);
+        return;
+      }
+
+      if (canto.type === "truco") {
+        const maxPower = Math.max(...state.botHand.map(c => c.power));
+        const accepts = maxPower >= 8 || Math.random() < 0.4;
+        state.pendingCanto = null;
+
+        if (!accepts) {
+          const ptsGanados = currentTrucoPoints();
+          finishRound("player", `El rival no quiso el ${trucoName(canto.nextTrucoLevel)}`);
+          return;
+        }
+
+        state.trucoLevel = canto.nextTrucoLevel;
+        state.trucoOwner = "bot";
+        state.statusText = `El rival dijo QUIERO (${trucoName(state.trucoLevel)} = ${currentTrucoPoints()} pts).`;
+        render();
+        if (state.turn === "bot") setTimeout(botTakeTurn, 650);
+      }
+    }
+
+    function botTakeTurn() {
+      if (state.phase !== "playing" || state.turn !== "bot") return;
+
+      // Chance de que el bot cante envido o truco antes de jugar
+      const botEnv = calcEnvido(state.botHand);
+      if (canCallEnvido() && botEnv >= 27 && Math.random() < 0.55) {
+        state.pendingCanto = { type: "envido", by: "bot" };
+        state.phase = "awaiting_player";
+        state.statusText = "¡El rival cantó ENVIDO! ¿Querés o no querés?";
+        render();
+        return;
+      }
+
+      const maxPower = Math.max(...state.botHand.map(c => c.power));
+      if (canCallTruco() && maxPower >= 11 && Math.random() < 0.45) {
+        const nextLvl = state.trucoLevel + 1;
+        state.pendingCanto = { type: "truco", by: "bot", nextTrucoLevel: nextLvl };
+        state.phase = "awaiting_player";
+        state.statusText = `¡El rival cantó ${trucoName(nextLvl).toUpperCase()}!`;
+        render();
+        return;
+      }
+
+      botPlayCard();
+    }
+
+    function playerRespondCanto(accept) {
+      if (state.phase !== "awaiting_player" || !state.pendingCanto) return;
+      const canto = state.pendingCanto;
+      state.pendingCanto = null;
+      state.phase = "playing";
+
+      if (canto.type === "envido") {
+        state.envidoResolved = true;
+        if (!accept) {
+          state.statusText = "No quisiste el Envido (+1 pt para el rival).";
+          render();
+          if (addScore("bot", 1)) return;
+          if (state.turn === "bot") setTimeout(botTakeTurn, 600);
+          return;
+        }
+        const pEnv = calcEnvido(state.playerHand);
+        const bEnv = calcEnvido(state.botHand);
+        const pWinsEnv = pEnv > bEnv || (pEnv === bEnv && state.manoOwner === "player");
+        const winner = pWinsEnv ? "player" : "bot";
+        state.statusText = `Envido: Vos ${pEnv} vs Rival ${bEnv} → ${winner === "player" ? "¡Ganás +2 pts!" : "Rival gana +2 pts."}`;
+        render();
+        if (addScore(winner, 2)) return;
+        if (state.turn === "bot") setTimeout(botTakeTurn, 700);
+        return;
+      }
+
+      if (canto.type === "truco") {
+        if (!accept) {
+          finishRound("bot", `No quisiste el ${trucoName(canto.nextTrucoLevel)}`);
+          return;
+        }
+        state.trucoLevel = canto.nextTrucoLevel;
+        state.trucoOwner = "player";
+        state.statusText = `Dijiste QUIERO (${trucoName(state.trucoLevel)} = ${currentTrucoPoints()} pts).`;
+        render();
+        if (state.turn === "bot") setTimeout(botTakeTurn, 650);
+      }
+    }
+
+    function playerFoldRound() {
+      if (state.phase !== "playing") return;
+      finishRound("bot", "Te fuiste al mazo.");
+    }
+
+    function renderCard(card, { clickable = false, small = false, onClick = null } = {}) {
+      const el = document.createElement("div");
+      el.className = `card ${card.paloCls} ${small ? "small" : ""} ${clickable ? "playable" : "disabled"}`;
+      el.innerHTML = `
+        <div class="card-top">
+          <span>${card.numero}</span>
+          <span>${card.paloIcon}</span>
+        </div>
+        <div class="card-center">
+          <span class="card-suit-icon">${card.paloIcon}</span>
+          <span class="card-palo-txt">${card.paloLabel}</span>
+        </div>
+        <div class="card-bot">${card.numero}</div>
+      `;
+      if (clickable && typeof onClick === "function") {
+        el.addEventListener("click", onClick);
+      }
+      return el;
+    }
+
+    function renderCardBack(small = false) {
+      const el = document.createElement("div");
+      el.className = `card back ${small ? "small" : ""}`;
+      return el;
+    }
+
+    function render() {
+      document.getElementById("scorePlayer").textContent = state.scorePlayer;
+      document.getElementById("scoreBot").textContent = state.scoreBot;
+      document.getElementById("boxPlayer").classList.toggle("active-mano", state.manoOwner === "player");
+      document.getElementById("boxBot").classList.toggle("active-mano", state.manoOwner === "bot");
+      document.getElementById("ptsMetaLabel").textContent =
+        `A ${TARGET_POINTS} pts • Mano: ${state.manoOwner === "player" ? "Vos" : "Rival"}`;
+
+      // Mano del rival (boca abajo)
+      const botHandEl = document.getElementById("botHand");
+      botHandEl.innerHTML = "";
+      for (let i = 0; i < state.botHand.length; i++) {
+        botHandEl.appendChild(renderCardBack(true));
+      }
+      document.getElementById("rivalInfo").textContent =
+        `Rival (IA) • ${state.botHand.length} carta${state.botHand.length === 1 ? "" : "s"}`;
+
+      // Mesa central
+      document.getElementById("statusBanner").textContent = state.statusText;
+      document.getElementById("bazaStatus").textContent = `Baza ${Math.min(3, state.bazaIndex + 1)} de 3`;
+      document.getElementById("trucoMultiplierLabel").textContent =
+        state.trucoLevel === 0 ? "Vale: 1 pt" : `${trucoName(state.trucoLevel)}: ${currentTrucoPoints()} pts`;
+
+      const pSlot = document.getElementById("playerPlayedSlot");
+      pSlot.innerHTML = "";
+      if (state.playerPlayed) {
+        pSlot.appendChild(renderCard(state.playerPlayed, { small: true }));
+      } else {
+        pSlot.innerHTML = `<div class="empty-slot">Vacío</div>`;
+      }
+
+      const bSlot = document.getElementById("botPlayedSlot");
+      bSlot.innerHTML = "";
+      if (state.botPlayed) {
+        bSlot.appendChild(renderCard(state.botPlayed, { small: true }));
+      } else {
+        bSlot.innerHTML = `<div class="empty-slot">Vacío</div>`;
+      }
+
+      // Envido del jugador y mano
+      document.getElementById("envidoPointsLabel").textContent = `Envido: ${calcEnvido(state.playerHand)}`;
+      const pHandEl = document.getElementById("playerHand");
+      pHandEl.innerHTML = "";
+      const canPlayNow = state.phase === "playing" && state.turn === "player";
+      state.playerHand.forEach((card, idx) => {
+        pHandEl.appendChild(renderCard(card, {
+          clickable: canPlayNow,
+          onClick: () => playerPlayCard(idx)
+        }));
+      });
+
+      // Botonera de acciones
+      const actionBar = document.getElementById("actionBar");
+      actionBar.innerHTML = "";
+
+      if (state.phase === "awaiting_player" && state.pendingCanto) {
+        const btnSi = document.createElement("button");
+        btnSi.className = "btn-act btn-accept";
+        btnSi.textContent = "Quiero";
+        btnSi.onclick = () => playerRespondCanto(true);
+
+        const btnNo = document.createElement("button");
+        btnNo.className = "btn-act btn-decline";
+        btnNo.textContent = "No quiero";
+        btnNo.onclick = () => playerRespondCanto(false);
+
+        const btnInfo = document.createElement("button");
+        btnInfo.className = "btn-act btn-ir";
+        btnInfo.textContent = state.pendingCanto.type === "envido" ? "Responder Envido" : "Responder Truco";
+        btnInfo.disabled = true;
+
+        actionBar.append(btnSi, btnNo, btnInfo);
+      } else {
+        const btnEnv = document.createElement("button");
+        btnEnv.className = "btn-act btn-envido";
+        btnEnv.textContent = "Envido";
+        btnEnv.disabled = !canCallEnvido();
+        btnEnv.onclick = () => playerCallCanto("envido");
+
+        const btnTru = document.createElement("button");
+        btnTru.className = "btn-act btn-truco";
+        const nextTru = Math.min(3, state.trucoLevel + 1);
+        btnTru.textContent = trucoName(nextTru);
+        btnTru.disabled = !canCallTruco();
+        btnTru.onclick = () => playerCallCanto("truco");
+
+        const btnFold = document.createElement("button");
+        btnFold.className = "btn-act btn-ir";
+        btnFold.textContent = "Al mazo";
+        btnFold.disabled = state.phase !== "playing";
+        btnFold.onclick = playerFoldRound;
+
+        actionBar.append(btnEnv, btnTru, btnFold);
+      }
+    }
+
+    function showMatchOverModal() {
+      const won = state.scorePlayer >= TARGET_POINTS;
+      const modal = document.getElementById("modalContent");
+      modal.innerHTML = `
+        <h2>${won ? "🏆 ¡Ganaste la partida!" : "🤖 Ganó el rival"}</h2>
+        <p>Resultado final: <strong>Vos ${state.scorePlayer}</strong> — <strong>Rival ${state.scoreBot}</strong>.</p>
+        <button class="btn-primary" onclick="newMatch()">Jugar otra partida</button>
+      `;
+      document.getElementById("modalOverlay").classList.add("show");
+    }
+
+    function toggleRules(show) {
+      if (!show) {
+        closeModal();
+        return;
+      }
+      const modal = document.getElementById("modalContent");
+      modal.innerHTML = `
+        <h2>Reglas rápidas (Base WebView)</h2>
+        <ul>
+          <li><strong>Partida:</strong> se juega a ${TARGET_POINTS} puntos con mazo español de 40 cartas.</li>
+          <li><strong>Jerarquía:</strong> 1 espada, 1 basto, 7 espada, 7 oro, 3, 2, 1 (oro/copa), 12, 11, 10, 7 (basto/copa), 6, 5, 4.</li>
+          <li><strong>Envido:</strong> 20 + las dos cartas más altas del mismo palo (10, 11 y 12 valen 0 para Envido). En empate gana quien es mano.</li>
+          <li><strong>Truco:</strong> sube el valor de la mano a 2, 3 o 4 puntos.</li>
+        </ul>
+        <button class="btn-primary" onclick="closeModal()">Entendido</button>
+      `;
+      document.getElementById("modalOverlay").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("modalOverlay").classList.remove("show");
+    }
+
+    newMatch();
+  </script>
+</body>
+</html>
