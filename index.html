@@ -1522,6 +1522,36 @@
       z-index: 2;
     }
 
+  
+    /* Posiciones limpias y simétricas en 2v2: Izquierda (bot1) y Derecha (bot2) */
+    .side-seat-box[data-seat="bot1"] {
+      left: 8px !important;
+      right: auto !important;
+      top: 24% !important;
+      transform: translateY(-50%) !important;
+    }
+
+    .side-seat-box[data-seat="bot2"] {
+      right: 8px !important;
+      left: auto !important;
+      top: 24% !important;
+      transform: translateY(-50%) !important;
+    }
+
+    .played-zone-left {
+      left: 10px !important;
+      right: auto !important;
+      top: 58% !important;
+      transform: translateY(-50%) !important;
+    }
+
+    .played-zone-right {
+      right: 10px !important;
+      left: auto !important;
+      top: 58% !important;
+      transform: translateY(-50%) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2278,9 +2308,9 @@
 
         state.trucoLevel = canto.nextTrucoLevel;
         state.trucoOwner = responderTeam;
-        state.statusText = `${getSeatLabel(responderSeat)} dijo QUIERO (${trucoName(state.trucoLevel)} = ${currentTrucoPoints()} pts).`;
+        state.statusText = `${getSeatLabel(responderSeat)} dijo QUIERO (${trucoName(state.trucoLevel)} = ${currentTrucoPoints()} pts). Turno de ${getSeatLabel(state.turn)}.`;
         render();
-        if (state.turn !== "player") setTimeout(aiTakeTurn, 650);
+        if (state.turn !== "player" && state.phase === "playing") setTimeout(aiTakeTurn, 650);
       }
     }
 
@@ -2364,9 +2394,9 @@
         }
         state.trucoLevel = canto.nextTrucoLevel;
         state.trucoOwner = "ellos";
-        state.statusText = `Dijeron QUIERO (${trucoName(state.trucoLevel)} = ${currentTrucoPoints()} pts).`;
+        state.statusText = `Dijeron QUIERO (${trucoName(state.trucoLevel)} = ${currentTrucoPoints()} pts). Turno de ${getSeatLabel(state.turn)}.`;
         render();
-        if (state.turn !== "player") setTimeout(aiTakeTurn, 650);
+        if (state.turn !== "player" && state.phase === "playing") setTimeout(aiTakeTurn, 650);
       }
     }
 
