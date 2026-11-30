@@ -749,6 +749,15 @@
       pendingCanto: null,
       deferredTrucoCanto: null,
       envidoResolved: false,
+      envidoChain: {
+        accumulatedPoints: 0,
+        lastCantoPoints: 0,
+        declinePoints: 0,
+        hasEnvido: false,
+        hasEnvidoEnvido: false,
+        hasRealEnvido: false,
+        hasFaltaEnvido: false
+      },
       trucoLevel: 0,
       trucoOwner: null,
       playerHand: [],
@@ -911,6 +920,15 @@
       state.pendingCanto = null;
       state.deferredTrucoCanto = null;
       state.envidoResolved = false;
+      state.envidoChain = {
+        accumulatedPoints: 0,
+        lastCantoPoints: 0,
+        declinePoints: 0,
+        hasEnvido: false,
+        hasEnvidoEnvido: false,
+        hasRealEnvido: false,
+        hasFaltaEnvido: false
+      };
       state.trucoLevel = 0;
       state.trucoOwner = null;
       state.phase = "playing";
@@ -1063,9 +1081,106 @@
       }
     }
 
-    function canCallEnvido() {
+    function canStartEnvido() {
       const b0 = state.bazas[0];
-      return !state.envidoResolved && state.bazaIndex === 0 && !b0.player && state.phase === "playing";
+      return !state.envidoResolved && state.bazaIndex === 0 && !b0.player && state.phase === "playing" && !state.pendingCanto;
+    }
+
+    function calcFaltaEnvidoPoints(winnerWho) {
+      // Falta envido: puntos que le faltan al que va perdiendo (o al líder según variante; usamos puntos que le faltan al que va ganando o al rival).
+      // En variante argentina estándar: los puntos que le faltan al que está más cerca de ganar (o al puntero) para llegar a TARGET_POINTS.
+      // Si ambos están iguales, los que faltan para TARGET_POINTS.
+      const leaderScore = Math.max(state.scorePlayer, state.scoreBot);
+      const ptsToWin = Math.max(1, TARGET_POINTS - leaderScore);
+      return ptsToWin;
+    }
+
+    function cantoLabel(type) {
+      if (type === "envido") return "Envido";
+      if (type === "envido_envido") return "Envido-Envido";
+      if (type === "real_envido") return "Real Envido";
+      if (type === "falta_envido") return "Falta Envido";
+      if (type === "truco") return "Truco";
+      if (type === "retruco") return "Retruco";
+      if (type === "vale_cuatro") return "Vale Cuatro";
+      return type;
+    }
+
+    // Devuelve qué cantos de envido puede subir quien responde un canto de envido actual
+    function getAvailableEnvidoRaises(currentType) {
+      const ch = state.envidoChain;
+      const raises = [];
+      if (currentType === "envido") {
+        if (!ch.hasEnvidoEnvido) raises.push("envido_envido");
+        if (!ch.hasRealEnvido) raises.push("real_envido");
+        if (!ch.hasFaltaEnvido) raises.push("falta_envido");
+      } else if (currentType === "envido_envido") {
+        if (!ch.hasRealEnvido) raises.push("real_envido");
+        if (!ch.hasFaltaEnvido) raises.push("falta_envido");
+      } else if (currentType === "real_envido") {
+        if (!ch.hasFaltaEnvido) raises.push("falta_envido");
+      }
+      return raises;
+    }
+
+    function applyEnvidoCantoToChain(type, isRaiseFromCurrent) {
+      const ch = state.envidoChain;
+      const prevTotalIfAccepted = ch.accumulatedPoints + ch.lastCantoPoints;
+      const declinePts = isRaiseFromCurrent ? Math.max(1, prevTotalIfAccepted) : 1;
+
+      let addedPts = 0;
+      if (type === "envido") {
+        ch.hasEnvido = true;
+        addedPts = 2;
+      } else if (type === "envido_envido") {
+        ch.hasEnvidoEnvido = true;
+        addedPts = 2;
+      } else if (type === "real_envido") {
+        ch.hasRealEnvido = true;
+        addedPts = 3;
+      } else if (type === "falta_envido") {
+        ch.hasFaltaEnvido = true;
+        addedPts = "falta";
+      }
+
+      if (!isRaiseFromCurrent) {
+        ch.accumulatedPoints = 0;
+        ch.lastCantoPoints = addedPts;
+        ch.declinePoints = 1;
+      } else {
+        ch.accumulatedPoints = prevTotalIfAccepted;
+        ch.lastCantoPoints = addedPts;
+        ch.declinePoints = declinePts;
+      }
+    }
+
+    function resolveEnvidoWinner() {
+      const pEnv = calcEnvido(state.playerHand);
+      const bEnv = calcEnvido(state.botHand);
+      const pWins = pEnv > bEnv || (pEnv === bEnv && state.manoOwner === "player");
+      const winner = pWins ? "player" : "bot";
+      const ch = state.envidoChain;
+      const pts = ch.lastCantoPoints === "falta"
+        ? calcFaltaEnvidoPoints(winner)
+        : (ch.accumulatedPoints + ch.lastCantoPoints);
+
+      state.envidoResolved = true;
+      state.pendingCanto = null;
+      state.statusText = `Envido: Vos ${pEnv} vs Rival ${bEnv} → ${winner === "player" ? `¡Ganás +${pts} pts!` : `Rival gana +${pts} pts.`}`;
+      if (addScore(winner, pts)) return;
+      resumeAfterEnvido();
+    }
+
+    function resolveEnvidoDecline(declinerWho) {
+      const winner = declinerWho === "player" ? "bot" : "player";
+      const pts = state.envidoChain.declinePoints || 1;
+      state.envidoResolved = true;
+      state.pendingCanto = null;
+      state.statusText = declinerWho === "player"
+        ? `No quisiste el Envido (+${pts} pt${pts > 1 ? "s" : ""} para el rival).`
+        : `El rival no quiso el Envido (+${pts} pt${pts > 1 ? "s" : ""} para vos).`;
+      if (addScore(winner, pts)) return;
+      resumeAfterEnvido();
     }
 
     function canCallTruco() {
@@ -1081,16 +1196,37 @@
       return "Vale Cuatro";
     }
 
+    function isEnvidoCantoType(t) {
+      return t === "envido" || t === "envido_envido" || t === "real_envido" || t === "falta_envido";
+    }
+
     function playerCallCanto(type) {
       if (state.phase !== "playing") return;
-      if (type === "envido" && !canCallEnvido()) return;
+      if (isEnvidoCantoType(type)) {
+        if (!canStartEnvido()) return;
+        applyEnvidoCantoToChain(type, false);
+        state.pendingCanto = { type, by: "player" };
+        state.statusText = `¡Cantaste ${cantoLabel(type).toUpperCase()}! Esperando al rival...`;
+        render();
+        setTimeout(botRespondToCanto, 650);
+        return;
+      }
       if (type === "truco" && !canCallTruco()) return;
 
-      const nextTrucoLevel = type === "truco" ? state.trucoLevel + 1 : state.trucoLevel;
+      const nextTrucoLevel = state.trucoLevel + 1;
       state.pendingCanto = { type, by: "player", nextTrucoLevel };
-      state.statusText = type === "envido"
-        ? "¡Cantaste ENVIDO! Esperando al rival..."
-        : `¡Cantaste ${trucoName(nextTrucoLevel).toUpperCase()}! Esperando al rival...`;
+      state.statusText = `¡Cantaste ${trucoName(nextTrucoLevel).toUpperCase()}! Esperando al rival...`;
+      render();
+      setTimeout(botRespondToCanto, 650);
+    }
+
+    function playerRaiseEnvido(raiseType) {
+      if (state.phase !== "awaiting_player" || !state.pendingCanto) return;
+      if (!isEnvidoCantoType(state.pendingCanto.type)) return;
+      applyEnvidoCantoToChain(raiseType, true);
+      state.pendingCanto = { type: raiseType, by: "player" };
+      state.phase = "playing";
+      state.statusText = `¡Cantaste ${cantoLabel(raiseType).toUpperCase()}! Esperando al rival...`;
       render();
       setTimeout(botRespondToCanto, 650);
     }
@@ -1099,25 +1235,37 @@
       const canto = state.pendingCanto;
       if (!canto) return;
 
-      if (canto.type === "envido") {
+      if (isEnvidoCantoType(canto.type)) {
         const botEnv = calcEnvido(state.botHand);
-        const accepts = botEnv >= 22 || Math.random() < 0.45;
-        state.pendingCanto = null;
-        state.envidoResolved = true;
+        const raises = getAvailableEnvidoRaises(canto.type);
 
-        if (!accepts) {
-          state.statusText = "El rival no quiso el Envido (+1 pt para vos).";
-          if (addScore("player", 1)) return;
-          resumeAfterEnvido();
+        // Si el bot tiene muy buen envido y hay subida disponible, puede subir (Real Envido o Falta Envido)
+        if (botEnv >= 31 && raises.includes("falta_envido") && Math.random() < 0.35) {
+          applyEnvidoCantoToChain("falta_envido", true);
+          state.pendingCanto = { type: "falta_envido", by: "bot" };
+          state.phase = "awaiting_player";
+          state.statusText = "¡El rival cantó FALTA ENVIDO!";
+          render();
+          return;
+        }
+        if (botEnv >= 28 && raises.includes("real_envido") && Math.random() < 0.45) {
+          applyEnvidoCantoToChain("real_envido", true);
+          state.pendingCanto = { type: "real_envido", by: "bot" };
+          state.phase = "awaiting_player";
+          state.statusText = "¡El rival cantó REAL ENVIDO!";
+          render();
           return;
         }
 
-        const pEnv = calcEnvido(state.playerHand);
-        const pWinsEnv = pEnv > botEnv || (pEnv === botEnv && state.manoOwner === "player");
-        const winner = pWinsEnv ? "player" : "bot";
-        state.statusText = `Envido: Vos ${pEnv} vs Rival ${botEnv} → ${winner === "player" ? "¡Ganás +2 pts!" : "Rival gana +2 pts."}`;
-        if (addScore(winner, 2)) return;
-        resumeAfterEnvido();
+        const threshold = canto.type === "falta_envido" ? 29 : (canto.type === "real_envido" ? 25 : 22);
+        const bluffChance = canto.type === "falta_envido" ? 0.15 : (canto.type === "real_envido" ? 0.3 : 0.45);
+        const accepts = botEnv >= threshold || Math.random() < bluffChance;
+
+        if (!accepts) {
+          resolveEnvidoDecline("bot");
+          return;
+        }
+        resolveEnvidoWinner();
         return;
       }
 
@@ -1143,10 +1291,12 @@
       if (state.phase !== "playing" || state.turn !== "bot") return;
 
       const botEnv = calcEnvido(state.botHand);
-      if (canCallEnvido() && botEnv >= 27 && Math.random() < 0.55) {
-        state.pendingCanto = { type: "envido", by: "bot" };
+      if (canStartEnvido() && botEnv >= 26 && Math.random() < 0.55) {
+        const openType = botEnv >= 30 && Math.random() < 0.4 ? "real_envido" : "envido";
+        applyEnvidoCantoToChain(openType, false);
+        state.pendingCanto = { type: openType, by: "bot" };
         state.phase = "awaiting_player";
-        state.statusText = "¡El rival cantó ENVIDO! ¿Querés o no querés?";
+        state.statusText = `¡El rival cantó ${cantoLabel(openType).toUpperCase()}!`;
         render();
         return;
       }
@@ -1164,12 +1314,13 @@
       botPlayCard();
     }
 
-    function playerCallEnvidoPrimero() {
+    function playerCallEnvidoPrimero(envType = "envido") {
       if (state.phase !== "awaiting_player" || !state.pendingCanto || state.pendingCanto.type !== "truco") return;
       state.deferredTrucoCanto = state.pendingCanto;
-      state.pendingCanto = { type: "envido", by: "player" };
+      applyEnvidoCantoToChain(envType, false);
+      state.pendingCanto = { type: envType, by: "player" };
       state.phase = "playing";
-      state.statusText = "¡El envido está primero! Cantaste ENVIDO...";
+      state.statusText = `¡El envido está primero! Cantaste ${cantoLabel(envType).toUpperCase()}...`;
       render();
       setTimeout(botRespondToCanto, 650);
     }
@@ -1196,23 +1347,12 @@
       state.pendingCanto = null;
       state.phase = "playing";
 
-      if (canto.type === "envido") {
-        state.envidoResolved = true;
+      if (isEnvidoCantoType(canto.type)) {
         if (!accept) {
-          state.statusText = "No quisiste el Envido (+1 pt para el rival).";
-          render();
-          if (addScore("bot", 1)) return;
-          if (state.turn === "bot") setTimeout(botTakeTurn, 600);
+          resolveEnvidoDecline("player");
           return;
         }
-        const pEnv = calcEnvido(state.playerHand);
-        const bEnv = calcEnvido(state.botHand);
-        const pWinsEnv = pEnv > bEnv || (pEnv === bEnv && state.manoOwner === "player");
-        const winner = pWinsEnv ? "player" : "bot";
-        state.statusText = `Envido: Vos ${pEnv} vs Rival ${bEnv} → ${winner === "player" ? "¡Ganás +2 pts!" : "Rival gana +2 pts."}`;
-        render();
-        if (addScore(winner, 2)) return;
-        if (state.turn === "bot") setTimeout(botTakeTurn, 700);
+        resolveEnvidoWinner();
         return;
       }
 
@@ -1362,33 +1502,75 @@
         btnNo.textContent = "No quiero";
         btnNo.onclick = () => playerRespondCanto(false);
 
-        const b0 = state.bazas[0];
-        const canEnvidoPrimero = (
-          state.pendingCanto.type === "truco" &&
-          state.pendingCanto.nextTrucoLevel === 1 &&
-          !state.envidoResolved &&
-          state.bazaIndex === 0 &&
-          !b0.player
-        );
-
-        const btnThird = document.createElement("button");
-        if (canEnvidoPrimero) {
-          btnThird.className = "btn-act btn-envido";
-          btnThird.textContent = "Envido primero";
-          btnThird.onclick = () => playerCallEnvidoPrimero();
+        if (isEnvidoCantoType(state.pendingCanto.type)) {
+          const raises = getAvailableEnvidoRaises(state.pendingCanto.type);
+          if (raises.length > 0) {
+            actionBar.style.gridTemplateColumns = `repeat(${2 + raises.length}, 1fr)`;
+            actionBar.append(btnSi, btnNo);
+            for (const rType of raises) {
+              const btnR = document.createElement("button");
+              btnR.className = "btn-act btn-envido";
+              btnR.textContent = cantoLabel(rType);
+              btnR.onclick = () => playerRaiseEnvido(rType);
+              actionBar.appendChild(btnR);
+            }
+          } else {
+            actionBar.style.gridTemplateColumns = "repeat(2, 1fr)";
+            actionBar.append(btnSi, btnNo);
+          }
         } else {
-          btnThird.className = "btn-act btn-ir";
-          btnThird.textContent = state.pendingCanto.type === "envido" ? "Envido cantado" : "Truco cantado";
-          btnThird.disabled = true;
-        }
+          const b0 = state.bazas[0];
+          const canEnvidoPrimero = (
+            state.pendingCanto.type === "truco" &&
+            state.pendingCanto.nextTrucoLevel === 1 &&
+            !state.envidoResolved &&
+            state.bazaIndex === 0 &&
+            !b0.player
+          );
 
-        actionBar.append(btnSi, btnNo, btnThird);
+          actionBar.style.gridTemplateColumns = canEnvidoPrimero ? "repeat(4, 1fr)" : "repeat(3, 1fr)";
+          actionBar.append(btnSi, btnNo);
+
+          if (canEnvidoPrimero) {
+            const btnE1 = document.createElement("button");
+            btnE1.className = "btn-act btn-envido";
+            btnE1.textContent = "Envido";
+            btnE1.onclick = () => playerCallEnvidoPrimero("envido");
+
+            const btnE2 = document.createElement("button");
+            btnE2.className = "btn-act btn-envido";
+            btnE2.textContent = "Real Env.";
+            btnE2.onclick = () => playerCallEnvidoPrimero("real_envido");
+
+            actionBar.append(btnE1, btnE2);
+          } else {
+            const btnInfo = document.createElement("button");
+            btnInfo.className = "btn-act btn-ir";
+            btnInfo.textContent = "Truco cantado";
+            btnInfo.disabled = true;
+            actionBar.appendChild(btnInfo);
+          }
+        }
       } else {
+        actionBar.style.gridTemplateColumns = "repeat(5, 1fr)";
+
         const btnEnv = document.createElement("button");
         btnEnv.className = "btn-act btn-envido";
         btnEnv.textContent = "Envido";
-        btnEnv.disabled = !canCallEnvido() || Boolean(state.pendingCanto);
+        btnEnv.disabled = !canStartEnvido();
         btnEnv.onclick = () => playerCallCanto("envido");
+
+        const btnReal = document.createElement("button");
+        btnReal.className = "btn-act btn-envido";
+        btnReal.textContent = "Real Env.";
+        btnReal.disabled = !canStartEnvido();
+        btnReal.onclick = () => playerCallCanto("real_envido");
+
+        const btnFalta = document.createElement("button");
+        btnFalta.className = "btn-act btn-envido";
+        btnFalta.textContent = "Falta Env.";
+        btnFalta.disabled = !canStartEnvido();
+        btnFalta.onclick = () => playerCallCanto("falta_envido");
 
         const btnTru = document.createElement("button");
         btnTru.className = "btn-act btn-truco";
@@ -1403,7 +1585,7 @@
         btnFold.disabled = state.phase !== "playing";
         btnFold.onclick = playerFoldRound;
 
-        actionBar.append(btnEnv, btnTru, btnFold);
+        actionBar.append(btnEnv, btnReal, btnFalta, btnTru, btnFold);
       }
     }
 
@@ -1429,7 +1611,7 @@
         <ul>
           <li><strong>Partida:</strong> a ${TARGET_POINTS} puntos con baraja española de 40 cartas.</li>
           <li><strong>Jerarquía:</strong> 1 espada, 1 basto, 7 espada, 7 oro, 3, 2, 1 (oro/copa), 12, 11, 10, 7 (basto/copa), 6, 5, 4.</li>
-          <li><strong>Envido:</strong> 20 + las dos cartas más altas del mismo palo (10, 11 y 12 suman 0).</li>
+          <li><strong>Envido / Real Envido / Falta Envido:</strong> podés abrir o subir el tanto en la 1.ª baza (Envido +2, Real Envido +3, Falta Envido al cierre).</li>
           <li><strong>Bazas visibles:</strong> las cartas de 1.ª, 2.ª y 3.ª baza quedan sobre el paño hasta terminar la mano.</li>
         </ul>
         <button class="btn-primary" onclick="closeModal()">Entendido</button>
