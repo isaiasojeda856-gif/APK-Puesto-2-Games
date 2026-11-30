@@ -1131,6 +1131,97 @@
       padding: 1px;
     }
 
+  
+    /* Estilo inspirado en la referencia: cartas en mano grandes, superpuestas en abanico con mano que sostiene */
+    .player-hand-seat {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 4;
+      width: 100%;
+    }
+
+    .player-hand-row.hand-ref-style {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      min-height: 126px;
+      padding-top: 8px;
+      position: relative;
+    }
+
+    .player-hand-row.hand-ref-style .card {
+      width: 82px;
+      height: 122px;
+      margin: 0 -10px;
+      transform-origin: bottom center;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .player-hand-row.hand-ref-style .card:nth-child(1) {
+      transform: rotate(-8deg) translateY(4px);
+      z-index: 1;
+    }
+
+    .player-hand-row.hand-ref-style .card:nth-child(2) {
+      transform: rotate(0deg) translateY(-2px);
+      z-index: 2;
+    }
+
+    .player-hand-row.hand-ref-style .card:nth-child(3) {
+      transform: rotate(8deg) translateY(4px);
+      z-index: 3;
+    }
+
+    .player-hand-row.hand-ref-style .card.playable:hover,
+    .player-hand-row.hand-ref-style .card.playable:active {
+      transform: translateY(-16px) scale(1.06) rotate(0deg);
+      z-index: 20;
+    }
+
+    /* Silueta estilizada de mano sosteniendo las cartas desde abajo */
+    .hand-grip-thumb {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 36px;
+      border-radius: 20px 20px 8px 8px;
+      background: linear-gradient(180deg, #e8b48c 0%, #c6865c 100%);
+      border: 1.5px solid #8c5534;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0.92;
+    }
+
+    /* Cada jugador con su mantel de baza propio más claro y destacado */
+    .player-baza-mat {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(16, 78, 49, 0.72) 0%, rgba(7, 34, 21, 0.82) 100%);
+      border: 1.5px solid rgba(245, 197, 66, 0.35);
+      border-radius: 13px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .mini-mat {
+      background: linear-gradient(180deg, rgba(16, 78, 49, 0.72) 0%, rgba(7, 34, 21, 0.82) 100%);
+      border: 1px solid rgba(245, 197, 66, 0.32);
+      border-radius: 9px;
+      padding: 3px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
   </style>
 </head>
 <body>
@@ -1213,10 +1304,13 @@
           </div>
         </div>
 
-        <!-- Asiento inferior: Mantel de baza propio + Tu mano -->
+        <!-- Asiento inferior: Mantel de baza propio + Tu mano estilo referencia -->
         <div class="player-hand-seat">
           <div class="player-baza-mat" id="playerBazaMat"></div>
-          <div class="player-hand-row hand-orient-player" id="playerHand"></div>
+          <div style="position:relative; display:flex; justify-content:center; width:100%;">
+            <div class="player-hand-row hand-orient-player hand-ref-style" id="playerHand"></div>
+            <div class="hand-grip-thumb" id="handGripThumb" aria-hidden="true"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -2193,6 +2287,8 @@
           onClick: () => playerPlayCard(idx)
         }));
       });
+      const thumbEl = document.getElementById("handGripThumb");
+      if (thumbEl) thumbEl.style.display = pHand.length > 0 ? "block" : "none";
 
       // Botones de acción
       const actionBar = document.getElementById("actionBar");
