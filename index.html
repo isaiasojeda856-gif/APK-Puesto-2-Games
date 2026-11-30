@@ -1007,6 +1007,130 @@
       z-index: 2;
     }
 
+  
+    /* Cartas en mano orientadas con su parte superior hacia el centro de la mesa */
+    .hand-orient-player .card:nth-child(1) { transform: rotate(-4deg); }
+    .hand-orient-player .card:nth-child(2) { transform: translateY(-4px); }
+    .hand-orient-player .card:nth-child(3) { transform: rotate(4deg); }
+    .hand-orient-player .card.playable:hover,
+    .hand-orient-player .card.playable:active {
+      transform: translateY(-14px) scale(1.05) rotate(0deg);
+    }
+
+    .hand-orient-mate .card.back,
+    .hand-orient-bot .card.back {
+      transform: rotate(180deg);
+    }
+
+    .hand-orient-bot1 .card.back {
+      transform: rotate(90deg);
+      margin: 0 2px;
+    }
+
+    .hand-orient-bot2 .card.back {
+      transform: rotate(-90deg);
+      margin: 0 2px;
+    }
+
+    /* Cada jugador con su propio mantel/tapete de baza */
+    .player-baza-mat {
+      width: 100%;
+      background: rgba(6, 28, 18, 0.56);
+      border: 1.5px solid rgba(245, 197, 66, 0.24);
+      border-radius: 14px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .player-baza-mat-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      padding: 0 4px;
+    }
+
+    .player-baza-slots {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seat-baza-slot {
+      background: rgba(3, 16, 10, 0.45);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      position: relative;
+    }
+
+    .seat-baza-slot.active-slot {
+      border-color: rgba(245, 197, 66, 0.55);
+    }
+
+    .seat-baza-slot-tag {
+      font-size: 0.55rem;
+      font-weight: 800;
+      color: rgba(226, 232, 240, 0.65);
+      margin-bottom: 2px;
+    }
+
+    .seat-baza-slot .card.table-card {
+      width: 44px;
+      height: 64px;
+    }
+
+    /* Manteles propios para compañeros/rivales en la mesa */
+    .mini-mat {
+      background: rgba(5, 24, 15, 0.52);
+      border: 1px solid rgba(245, 197, 66, 0.22);
+      border-radius: 10px;
+      padding: 4px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .mini-mat-slots {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-mat-slot {
+      width: 24px;
+      height: 34px;
+      border-radius: 5px;
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      background: rgba(2, 12, 8, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.52rem;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .mini-mat-slot .card.table-card {
+      width: 24px;
+      height: 34px;
+      padding: 1px;
+    }
+
   </style>
 </head>
 <body>
@@ -1089,9 +1213,10 @@
           </div>
         </div>
 
-        <!-- Asiento inferior: Tu mano -->
+        <!-- Asiento inferior: Mantel de baza propio + Tu mano -->
         <div class="player-hand-seat">
-          <div class="player-hand-row" id="playerHand"></div>
+          <div class="player-baza-mat" id="playerBazaMat"></div>
+          <div class="player-hand-row hand-orient-player" id="playerHand"></div>
         </div>
       </div>
     </div>
@@ -1932,6 +2057,32 @@
       });
     }
 
+    function buildSeatMat(seat) {
+      const mat = document.createElement("div");
+      mat.className = "mini-mat";
+      const slots = document.createElement("div");
+      slots.className = "mini-mat-slots";
+
+      state.bazas.forEach((baza, idx) => {
+        const slot = document.createElement("div");
+        slot.className = "mini-mat-slot";
+        const card = baza.cardsBySeat[seat];
+        if (card) {
+          const cEl = renderCard(card, { tableMode: true });
+          if (seat === "mate" || seat === "bot") cEl.style.transform = "rotate(180deg)";
+          else if (seat === "bot1") cEl.style.transform = "rotate(90deg)";
+          else if (seat === "bot2") cEl.style.transform = "rotate(-90deg)";
+          slot.appendChild(cEl);
+        } else {
+          slot.textContent = `${idx + 1}`;
+        }
+        slots.appendChild(slot);
+      });
+
+      mat.appendChild(slots);
+      return mat;
+    }
+
     function buildSeatWidget(seat, cardsRowClass) {
       const box = document.createElement("div");
       const isActiveTurn = state.turn === seat && state.phase === "playing";
@@ -1944,13 +2095,53 @@
       pill.textContent = `${getSeatLabel(seat)} (${count})${manoMark}`;
 
       const cardsRow = document.createElement("div");
-      cardsRow.className = cardsRowClass;
+      cardsRow.className = `${cardsRowClass} hand-orient-${seat}`;
       for (let i = 0; i < count; i++) {
         cardsRow.appendChild(renderCardBack());
       }
 
-      box.append(pill, cardsRow);
+      box.append(pill, cardsRow, buildSeatMat(seat));
       return box;
+    }
+
+    function renderPlayerBazaMat() {
+      const container = document.getElementById("playerBazaMat");
+      if (!container) return;
+      container.innerHTML = "";
+
+      const header = document.createElement("div");
+      header.className = "player-baza-mat-header";
+      header.innerHTML = `<span>Tu mantel de bazas</span><span>1.ª • 2.ª • 3.ª</span>`;
+      container.appendChild(header);
+
+      const slotsGrid = document.createElement("div");
+      slotsGrid.className = "player-baza-slots";
+
+      state.bazas.forEach((baza, idx) => {
+        const slot = document.createElement("div");
+        const isCur = idx === state.bazaIndex && state.phase === "playing";
+        slot.className = `seat-baza-slot ${isCur ? "active-slot" : ""}`;
+
+        const tag = document.createElement("span");
+        tag.className = "seat-baza-slot-tag";
+        tag.textContent = `Baza ${idx + 1}`;
+        slot.appendChild(tag);
+
+        const card = baza.cardsBySeat.player;
+        if (card) {
+          slot.appendChild(renderCard(card, { tableMode: true }));
+        } else {
+          const emptyLbl = document.createElement("span");
+          emptyLbl.style.fontSize = "0.58rem";
+          emptyLbl.style.color = "rgba(255,255,255,0.35)";
+          emptyLbl.textContent = "—";
+          slot.appendChild(emptyLbl);
+        }
+
+        slotsGrid.appendChild(slot);
+      });
+
+      container.appendChild(slotsGrid);
     }
 
     function renderSeatsLayout() {
@@ -1981,6 +2172,7 @@
         `${state.mode.toUpperCase()} a ${TARGET_POINTS} • Mano: ${getSeatLabel(state.manoOwner)}`;
 
       renderSeatsLayout();
+      renderPlayerBazaMat();
 
       // Mesa y 3 bazas
       document.getElementById("statusBanner").textContent = state.statusText;
