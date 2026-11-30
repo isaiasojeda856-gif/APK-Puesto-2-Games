@@ -1379,6 +1379,149 @@
       z-index: 5;
     }
 
+  
+    /* Distribución persistente de cartas jugadas por asiento durante toda la mano */
+    .table-felt {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 10px 8px;
+      overflow: hidden;
+    }
+
+    /* Zonas de cartas jugadas en la mesa para cada jugador */
+    .played-zone-top {
+      position: relative;
+      width: 100%;
+      min-height: 62px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      z-index: 3;
+      margin-top: 2px;
+    }
+
+    .played-zone-left {
+      position: absolute;
+      left: 10px;
+      top: 48%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 3;
+    }
+
+    .played-zone-right {
+      position: absolute;
+      right: 10px;
+      top: 48%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 3;
+    }
+
+    .played-zone-bottom {
+      position: relative;
+      width: 100%;
+      min-height: 58px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      z-index: 3;
+      margin-bottom: 2px;
+    }
+
+    /* Cartas jugadas en el paño: tamaño compacto y escalonadas */
+    .played-zone-top .card.table-card,
+    .played-zone-bottom .card.table-card {
+      width: 44px;
+      height: 66px;
+      margin-left: -10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.52);
+    }
+
+    .played-zone-top .card.table-card:first-child,
+    .played-zone-bottom .card.table-card:first-child {
+      margin-left: 0;
+    }
+
+    .played-zone-left .card.table-card,
+    .played-zone-right .card.table-card {
+      width: 42px;
+      height: 62px;
+      margin-top: -12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.52);
+    }
+
+    .played-zone-left .card.table-card:first-child,
+    .played-zone-right .card.table-card:first-child {
+      margin-top: 0;
+    }
+
+    /* Parte superior de cada carta mirando hacia el centro de la mesa */
+    .played-zone-top .card.table-card {
+      transform: rotate(180deg);
+    }
+
+    .played-zone-bottom .card.table-card {
+      transform: rotate(0deg);
+    }
+
+    .played-zone-left .card.table-card {
+      transform: rotate(90deg);
+    }
+
+    .played-zone-right .card.table-card {
+      transform: rotate(-90deg);
+    }
+
+    /* Dorso restante en mano de cada rival/compañero cerca de su etiqueta */
+    .side-seat-box[data-seat="bot1"] {
+      left: 8px;
+      top: 26%;
+      transform: translateY(-50%);
+    }
+
+    .side-seat-box[data-seat="bot2"] {
+      right: 8px;
+      top: 26%;
+      transform: translateY(-50%);
+    }
+
+    /* Mano inferior dinámica para 3, 2 o 1 carta */
+    .player-hand-row.hand-ref-style .card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .player-hand-row.hand-ref-style .card:first-child {
+      transform: rotate(-7deg) translateY(3px);
+      z-index: 1;
+    }
+
+    .player-hand-row.hand-ref-style .card:last-child:not(:first-child) {
+      transform: rotate(7deg) translateY(3px);
+      z-index: 3;
+    }
+
+    .player-hand-row.hand-ref-style .card:nth-child(2):not(:last-child) {
+      transform: rotate(0deg) translateY(-2px);
+      z-index: 2;
+    }
+
+    .player-hand-row.hand-ref-style .card:only-child {
+      transform: rotate(0deg) translateY(0);
+      z-index: 2;
+    }
+
   </style>
 </head>
 <body>
@@ -1447,11 +1590,17 @@
         <!-- Asiento superior / compañero (frente a Vos en 2v2, o Rival en 1v1) -->
         <div class="mate-top-seat" id="topSeatArea"></div>
 
-        <!-- Centro: Estado + Laterales (en 2v2) + Cartas jugadas directas sobre el paño -->
+        <!-- Zonas de cartas jugadas por posición en la mesa -->
+        <div class="played-zone-top" id="playedZoneTop"></div>
+        <div class="played-zone-left" id="playedZoneLeft"></div>
+        <div class="played-zone-right" id="playedZoneRight"></div>
+
+        <!-- Centro: Estado de partida/canto -->
         <div class="table-middle">
           <div class="status-banner" id="statusBanner">Repartiendo...</div>
-          <div class="center-played-arena" id="centerPlayedArena"></div>
         </div>
+
+        <div class="played-zone-bottom" id="playedZoneBottom"></div>
 
         <div class="side-seats-row" id="sideSeatsArea"></div>
 
@@ -2355,31 +2504,46 @@
     }
 
     function renderCenterPlayedCards() {
-      const arena = document.getElementById("centerPlayedArena");
-      if (!arena) return;
-      arena.innerHTML = "";
+      const topZone = document.getElementById("playedZoneTop");
+      const leftZone = document.getElementById("playedZoneLeft");
+      const rightZone = document.getElementById("playedZoneRight");
+      const bottomZone = document.getElementById("playedZoneBottom");
+      if (!topZone || !leftZone || !rightZone || !bottomZone) return;
 
-      const currentBaza = state.bazas[state.bazaIndex];
-      const prevBaza = state.bazaIndex > 0 ? state.bazas[state.bazaIndex - 1] : null;
-      const hasCurrentCards = currentBaza && Object.keys(currentBaza.cardsBySeat).length > 0;
-      const sourceBaza = hasCurrentCards ? currentBaza : (state.phase === "playing" && prevBaza ? prevBaza : currentBaza);
+      topZone.innerHTML = "";
+      leftZone.innerHTML = "";
+      rightZone.innerHTML = "";
+      bottomZone.innerHTML = "";
 
-      if (!sourceBaza) return;
-      state.seatOrder.forEach((seat) => {
-        const card = sourceBaza.cardsBySeat[seat];
-        if (!card) return;
-        const cardEl = renderCard(card, { tableMode: true });
-        if (state.mode === "2v2") {
-          cardEl.classList.add(`played-pos-${seat}`);
-        } else {
-          cardEl.classList.add(seat === "player" ? "played-pos-player" : "played-pos-bot");
+      // Recolectar en orden de baza (1.ª, 2.ª, 3.ª) las cartas jugadas por cada jugador en la mano actual
+      const cardsBySeatAllBazas = {};
+      for (const seat of state.seatOrder) {
+        cardsBySeatAllBazas[seat] = [];
+      }
+      for (const baza of state.bazas) {
+        for (const seat of state.seatOrder) {
+          if (baza.cardsBySeat[seat]) {
+            cardsBySeatAllBazas[seat].push(baza.cardsBySeat[seat]);
+          }
         }
-        if (sourceBaza !== currentBaza) {
-          cardEl.style.opacity = "0.55";
-        }
-        cardEl.title = `${getSeatLabel(seat)}: ${card.numero} de ${card.paloLabel}`;
-        arena.appendChild(cardEl);
-      });
+      }
+
+      for (const seat of state.seatOrder) {
+        const list = cardsBySeatAllBazas[seat] || [];
+        let targetZone = null;
+        if (seat === "player") targetZone = bottomZone;
+        else if (seat === "mate" || seat === "bot") targetZone = topZone;
+        else if (seat === "bot1") targetZone = leftZone;
+        else if (seat === "bot2") targetZone = rightZone;
+
+        if (!targetZone) continue;
+        list.forEach((card, idx) => {
+          const cardEl = renderCard(card, { tableMode: true });
+          cardEl.style.zIndex = String(idx + 1);
+          cardEl.title = `${getSeatLabel(seat)} (Baza ${idx + 1}): ${card.numero} de ${card.paloLabel}`;
+          targetZone.appendChild(cardEl);
+        });
+      }
     }
 
     function renderPlayerBazaMat() {
