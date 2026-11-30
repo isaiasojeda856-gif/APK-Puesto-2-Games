@@ -893,6 +893,120 @@
       z-index: 4;
     }
 
+  
+    .table-felt {
+      position: relative;
+    }
+
+    .mate-top-seat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      z-index: 3;
+      width: 100%;
+    }
+
+    .side-seats-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .side-seat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      pointer-events: auto;
+      max-width: 92px;
+    }
+
+    .side-seat-box.turn-glow .seat-pill {
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 8px rgba(245, 197, 66, 0.4);
+    }
+
+    /* Cartas en fila lateral (Rival 1 izquierda, Rival 2 derecha) */
+    .side-cards-col {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .side-cards-col .card.back {
+      width: 20px;
+      height: 29px;
+      border-width: 1.5px;
+    }
+
+    /* Baza stack ampliado ligeramente para acomodar las 4 cartas orientadas hacia el centro */
+    .baza-stack.four-seats {
+      width: 96px;
+      height: 104px;
+    }
+
+    /* Orientación de cada asiento mirando hacia el centro de la mesa:
+       - mate (arriba): top mirando hacia abajo (hacia el centro) -> 180deg
+       - bot1 (izquierda): top mirando hacia la derecha (hacia el centro) -> 90deg
+       - bot2 (derecha): top mirando hacia la izquierda (hacia el centro) -> -90deg
+       - player (abajo): top mirando hacia arriba (hacia el centro) -> 0deg
+    */
+    .baza-stack .orient-player {
+      position: absolute;
+      bottom: 1px;
+      left: 50%;
+      transform: translateX(-50%) rotate(0deg);
+      z-index: 2;
+    }
+
+    .baza-stack .orient-mate {
+      position: absolute;
+      top: 1px;
+      left: 50%;
+      transform: translateX(-50%) rotate(180deg);
+      z-index: 2;
+    }
+
+    .baza-stack .orient-bot1 {
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      transform: translateY(-50%) rotate(90deg);
+      z-index: 3;
+    }
+
+    .baza-stack .orient-bot2 {
+      position: absolute;
+      top: 50%;
+      right: 2px;
+      transform: translateY(-50%) rotate(-90deg);
+      z-index: 3;
+    }
+
+    .baza-stack .orient-bot {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      transform: rotate(180deg);
+      z-index: 1;
+    }
+
+    .baza-stack .orient-player-1v1 {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      transform: rotate(0deg);
+      z-index: 2;
+    }
+
   </style>
 </head>
 <body>
@@ -958,12 +1072,14 @@
     <!-- Mesa con marco de madera y paño -->
     <div class="table-wood-frame">
       <div class="table-felt">
-        <!-- Asientos superiores / compañeros (dinámico 1v1 o 2v2) -->
-        <div class="table-seats-top" id="topSeatsArea"></div>
+        <!-- Asiento superior / compañero (frente a Vos en 2v2, o Rival en 1v1) -->
+        <div class="mate-top-seat" id="topSeatArea"></div>
 
-        <!-- Centro: Estado + 3 Bazas visibles -->
+        <!-- Centro: Estado + Laterales (en 2v2) + 3 Bazas visibles -->
         <div class="table-middle">
           <div class="status-banner" id="statusBanner">Repartiendo...</div>
+
+          <div class="side-seats-row" id="sideSeatsArea"></div>
 
           <div class="bazas-board" id="bazasBoard"></div>
 
@@ -1792,16 +1908,20 @@
         col.appendChild(header);
 
         const stack = document.createElement("div");
-        stack.className = "baza-stack";
+        stack.className = `baza-stack ${state.mode === "2v2" ? "four-seats" : ""}`;
 
         const playedEntries = state.seatOrder.filter(s => Boolean(baza.cardsBySeat[s]));
         if (!playedEntries.length) {
           stack.innerHTML = `<div class="baza-empty-guide">${idx + 1}</div>`;
         } else {
-          playedEntries.forEach((seat, posIdx) => {
+          playedEntries.forEach((seat) => {
             const card = baza.cardsBySeat[seat];
             const cardEl = renderCard(card, { tableMode: true });
-            cardEl.classList.add(`played-seat-${posIdx}`);
+            if (state.mode === "2v2") {
+              cardEl.classList.add(`orient-${seat}`);
+            } else {
+              cardEl.classList.add(seat === "player" ? "orient-player-1v1" : "orient-bot");
+            }
             cardEl.title = `${getSeatLabel(seat)}: ${card.numero} de ${card.paloLabel}`;
             stack.appendChild(cardEl);
           });
@@ -1812,33 +1932,44 @@
       });
     }
 
-    function renderTopSeats() {
-      const container = document.getElementById("topSeatsArea");
-      container.innerHTML = "";
+    function buildSeatWidget(seat, cardsRowClass) {
+      const box = document.createElement("div");
+      const isActiveTurn = state.turn === seat && state.phase === "playing";
+      box.className = `${cardsRowClass === "side-cards-col" ? "side-seat-box" : "seat-mini-box"} ${isActiveTurn ? "turn-glow" : ""}`;
+      const count = (state.hands[seat] || []).length;
+      const manoMark = state.manoOwner === seat ? " • Mano" : "";
 
-      const upperSeats = state.mode === "2v2"
-        ? ["bot1", "mate", "bot2"]
-        : ["bot"];
+      const pill = document.createElement("div");
+      pill.className = "seat-pill";
+      pill.textContent = `${getSeatLabel(seat)} (${count})${manoMark}`;
 
-      upperSeats.forEach((seat) => {
-        const box = document.createElement("div");
-        box.className = `seat-mini-box ${state.turn === seat && state.phase === "playing" ? "turn-glow" : ""}`;
-        const count = (state.hands[seat] || []).length;
-        const manoMark = state.manoOwner === seat ? " • Mano" : "";
+      const cardsRow = document.createElement("div");
+      cardsRow.className = cardsRowClass;
+      for (let i = 0; i < count; i++) {
+        cardsRow.appendChild(renderCardBack());
+      }
 
-        const pill = document.createElement("div");
-        pill.className = "seat-pill";
-        pill.textContent = `${getSeatLabel(seat)} (${count})${manoMark}`;
+      box.append(pill, cardsRow);
+      return box;
+    }
 
-        const cardsRow = document.createElement("div");
-        cardsRow.className = state.mode === "2v2" ? "mini-cards-row" : "rival-hand";
-        for (let i = 0; i < count; i++) {
-          cardsRow.appendChild(renderCardBack());
-        }
+    function renderSeatsLayout() {
+      const topContainer = document.getElementById("topSeatArea");
+      const sideContainer = document.getElementById("sideSeatsArea");
+      topContainer.innerHTML = "";
+      sideContainer.innerHTML = "";
 
-        box.append(pill, cardsRow);
-        container.appendChild(box);
-      });
+      if (state.mode === "2v2") {
+        // Compañero enfrentado arriba (frente a Vos)
+        topContainer.appendChild(buildSeatWidget("mate", "mini-cards-row"));
+        // Rival 1 (izquierda) y Rival 2 (derecha) enfrentados a los costados
+        sideContainer.style.display = "flex";
+        sideContainer.appendChild(buildSeatWidget("bot1", "side-cards-col"));
+        sideContainer.appendChild(buildSeatWidget("bot2", "side-cards-col"));
+      } else {
+        sideContainer.style.display = "none";
+        topContainer.appendChild(buildSeatWidget("bot", "rival-hand"));
+      }
     }
 
     function render() {
@@ -1849,7 +1980,7 @@
       document.getElementById("ptsMetaLabel").textContent =
         `${state.mode.toUpperCase()} a ${TARGET_POINTS} • Mano: ${getSeatLabel(state.manoOwner)}`;
 
-      renderTopSeats();
+      renderSeatsLayout();
 
       // Mesa y 3 bazas
       document.getElementById("statusBanner").textContent = state.statusText;
