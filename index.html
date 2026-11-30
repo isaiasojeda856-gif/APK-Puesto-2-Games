@@ -1222,6 +1222,163 @@
       gap: 2px;
     }
 
+  
+    /* Mesa limpia estilo referencia: sin grilla de bazas ni ante de bazas */
+    .table-felt {
+      position: relative;
+      justify-content: space-between;
+      padding: 10px 12px 10px;
+    }
+
+    .bazas-board,
+    .player-baza-mat,
+    .mini-mat,
+    .table-meta-strip {
+      display: none !important;
+    }
+
+    /* Asiento superior (Compañero en 2v2 o Rival en 1v1) */
+    .mate-top-seat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 4;
+      width: 100%;
+    }
+
+    /* Posicionamiento lateral de rivales en 2v2 */
+    .side-seats-row {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .side-seat-box {
+      position: absolute;
+      top: 46%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      pointer-events: auto;
+    }
+
+    .side-seat-box[data-seat="bot1"] {
+      left: 10px;
+    }
+
+    .side-seat-box[data-seat="bot2"] {
+      right: 10px;
+    }
+
+    .side-seat-box.turn-glow .seat-pill {
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 8px rgba(245, 197, 66, 0.45);
+    }
+
+    /* Cartas en mano de rivales laterales alineadas cerca del borde de la mesa */
+    .side-cards-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .side-cards-col .card.back {
+      width: 24px;
+      height: 34px;
+      border-width: 1.5px;
+      margin: -4px 0;
+    }
+
+    .hand-orient-bot1 .card.back {
+      transform: rotate(90deg);
+    }
+
+    .hand-orient-bot2 .card.back {
+      transform: rotate(-90deg);
+    }
+
+    /* Zona central de la mesa donde caen las cartas jugadas hacia el centro */
+    .table-middle {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    .status-banner {
+      position: relative;
+      z-index: 12;
+      margin-bottom: 6px;
+    }
+
+    .center-played-arena {
+      position: relative;
+      width: 210px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-played-arena .card.table-card {
+      width: 58px;
+      height: 86px;
+      position: absolute;
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1.5px #fffdf8,
+        inset 0 0 0 2.5px #d6c39c;
+    }
+
+    /* Parte superior de cada carta mirando hacia el centro de la mesa */
+    .center-played-arena .played-pos-player {
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%) rotate(0deg);
+      z-index: 6;
+    }
+
+    .center-played-arena .played-pos-mate {
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%) rotate(180deg);
+      z-index: 5;
+    }
+
+    .center-played-arena .played-pos-bot1 {
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%) rotate(90deg);
+      z-index: 7;
+    }
+
+    .center-played-arena .played-pos-bot2 {
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%) rotate(-90deg);
+      z-index: 7;
+    }
+
+    .center-played-arena .played-pos-bot {
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%) rotate(180deg);
+      z-index: 5;
+    }
+
   </style>
 </head>
 <body>
@@ -1290,19 +1447,13 @@
         <!-- Asiento superior / compañero (frente a Vos en 2v2, o Rival en 1v1) -->
         <div class="mate-top-seat" id="topSeatArea"></div>
 
-        <!-- Centro: Estado + Laterales (en 2v2) + 3 Bazas visibles -->
+        <!-- Centro: Estado + Laterales (en 2v2) + Cartas jugadas directas sobre el paño -->
         <div class="table-middle">
           <div class="status-banner" id="statusBanner">Repartiendo...</div>
-
-          <div class="side-seats-row" id="sideSeatsArea"></div>
-
-          <div class="bazas-board" id="bazasBoard"></div>
-
-          <div class="table-meta-strip">
-            <span class="meta-chip" id="bazaStatus">1.ª Baza</span>
-            <span class="meta-chip" id="trucoMultiplierLabel">Mano vale: 1 pt</span>
-          </div>
+          <div class="center-played-arena" id="centerPlayedArena"></div>
         </div>
+
+        <div class="side-seats-row" id="sideSeatsArea"></div>
 
         <!-- Asiento inferior: Mantel de baza propio + Tu mano estilo referencia -->
         <div class="player-hand-seat">
@@ -2179,6 +2330,7 @@
 
     function buildSeatWidget(seat, cardsRowClass) {
       const box = document.createElement("div");
+      box.dataset.seat = seat;
       const isActiveTurn = state.turn === seat && state.phase === "playing";
       box.className = `${cardsRowClass === "side-cards-col" ? "side-seat-box" : "seat-mini-box"} ${isActiveTurn ? "turn-glow" : ""}`;
       const count = (state.hands[seat] || []).length;
@@ -2194,8 +2346,40 @@
         cardsRow.appendChild(renderCardBack());
       }
 
-      box.append(pill, cardsRow, buildSeatMat(seat));
+      if (cardsRowClass === "side-cards-col" && seat === "bot2") {
+        box.append(cardsRow, pill);
+      } else {
+        box.append(pill, cardsRow);
+      }
       return box;
+    }
+
+    function renderCenterPlayedCards() {
+      const arena = document.getElementById("centerPlayedArena");
+      if (!arena) return;
+      arena.innerHTML = "";
+
+      const currentBaza = state.bazas[state.bazaIndex];
+      const prevBaza = state.bazaIndex > 0 ? state.bazas[state.bazaIndex - 1] : null;
+      const hasCurrentCards = currentBaza && Object.keys(currentBaza.cardsBySeat).length > 0;
+      const sourceBaza = hasCurrentCards ? currentBaza : (state.phase === "playing" && prevBaza ? prevBaza : currentBaza);
+
+      if (!sourceBaza) return;
+      state.seatOrder.forEach((seat) => {
+        const card = sourceBaza.cardsBySeat[seat];
+        if (!card) return;
+        const cardEl = renderCard(card, { tableMode: true });
+        if (state.mode === "2v2") {
+          cardEl.classList.add(`played-pos-${seat}`);
+        } else {
+          cardEl.classList.add(seat === "player" ? "played-pos-player" : "played-pos-bot");
+        }
+        if (sourceBaza !== currentBaza) {
+          cardEl.style.opacity = "0.55";
+        }
+        cardEl.title = `${getSeatLabel(seat)}: ${card.numero} de ${card.paloLabel}`;
+        arena.appendChild(cardEl);
+      });
     }
 
     function renderPlayerBazaMat() {
@@ -2266,14 +2450,10 @@
         `${state.mode.toUpperCase()} a ${TARGET_POINTS} • Mano: ${getSeatLabel(state.manoOwner)}`;
 
       renderSeatsLayout();
-      renderPlayerBazaMat();
 
-      // Mesa y 3 bazas
+      // Mesa limpia con cartas directas al centro
       document.getElementById("statusBanner").textContent = state.statusText;
-      renderBazasBoard();
-      document.getElementById("bazaStatus").textContent = `En curso: ${Math.min(3, state.bazaIndex + 1)}.ª baza`;
-      document.getElementById("trucoMultiplierLabel").textContent =
-        state.trucoLevel === 0 ? "Mano vale: 1 pt" : `${trucoName(state.trucoLevel)}: ${currentTrucoPoints()} pts`;
+      renderCenterPlayedCards();
 
       // Mano del jugador
       const pHand = state.hands.player || [];
