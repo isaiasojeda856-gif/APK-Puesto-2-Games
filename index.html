@@ -1750,7 +1750,7 @@
       state.mode = selectedMenuMode;
       TARGET_POINTS = selectedMenuPoints;
       state.seatOrder = state.mode === "2v2"
-        ? ["player", "bot1", "mate", "bot2"]
+        ? ["player", "bot2", "mate", "bot1"]
         : ["player", "bot"];
       const menuEl = document.getElementById("startScreen");
       if (menuEl) {
@@ -1979,8 +1979,8 @@
       }
       state.turn = getNextSeat(state.turn);
       state.statusText = state.turn === "player"
-        ? "Tu turno: tirá una carta."
-        : `Turno de ${getSeatLabel(state.turn)}...`;
+        ? "Tu turno: tirá una carta (gira a la derecha)."
+        : `Turno de ${getSeatLabel(state.turn)} (gira a la derecha)...`;
       render();
       if (state.turn !== "player" && state.phase === "playing") {
         setTimeout(aiTakeTurn, 650);
