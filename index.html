@@ -1875,9 +1875,9 @@
       }
       state.bazaIndex = 0;
       state.bazas = [
-        { cardsBySeat: {}, firstSeat: null, winnerTeam: null },
-        { cardsBySeat: {}, firstSeat: null, winnerTeam: null },
-        { cardsBySeat: {}, firstSeat: null, winnerTeam: null }
+        { cardsBySeat: {}, firstSeat: null, winnerTeam: null, winnerSeat: null },
+        { cardsBySeat: {}, firstSeat: null, winnerTeam: null, winnerSeat: null },
+        { cardsBySeat: {}, firstSeat: null, winnerTeam: null, winnerSeat: null }
       ];
       state.pendingCanto = null;
       state.deferredTrucoCanto = null;
@@ -2015,11 +2015,14 @@
 
       const teamsTied = new Set(bestSeats.map(getTeamOfSeat));
       let winnerTeam = "tie";
+      let winnerSeat = null;
       if (teamsTied.size === 1) {
         winnerTeam = getTeamOfSeat(bestSeats[0]);
+        winnerSeat = bestSeats[0];
       }
 
       baza.winnerTeam = winnerTeam;
+      baza.winnerSeat = winnerSeat;
       const completedCount = state.bazas.filter(b => b.winnerTeam !== null).length;
       const ellosWins = state.bazas.filter(b => b.winnerTeam === "ellos").length;
       const botWins = state.bazas.filter(b => b.winnerTeam === "bot").length;
@@ -2047,10 +2050,8 @@
       }
 
       state.bazaIndex++;
-      if (winnerTeam === "ellos") {
-        state.turn = state.seatOrder.find(s => getTeamOfSeat(s) === "ellos") || "player";
-      } else if (winnerTeam === "bot") {
-        state.turn = state.seatOrder.find(s => getTeamOfSeat(s) === "bot") || "bot";
+      if (winnerSeat) {
+        state.turn = winnerSeat;
       } else {
         state.turn = state.manoOwner;
       }
