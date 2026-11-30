@@ -747,6 +747,7 @@
       turn: "player",
       phase: "playing",
       pendingCanto: null,
+      deferredTrucoCanto: null,
       envidoResolved: false,
       trucoLevel: 0,
       trucoOwner: null,
@@ -908,6 +909,7 @@
         { player: null, bot: null, first: null, winner: null }
       ];
       state.pendingCanto = null;
+      state.deferredTrucoCanto = null;
       state.envidoResolved = false;
       state.trucoLevel = 0;
       state.trucoOwner = null;
@@ -1063,7 +1065,7 @@
 
     function canCallEnvido() {
       const b0 = state.bazas[0];
-      return !state.envidoResolved && state.bazaIndex === 0 && !b0.player && !b0.bot && state.phase === "playing";
+      return !state.envidoResolved && state.bazaIndex === 0 && !b0.player && state.phase === "playing";
     }
 
     function canCallTruco() {
@@ -1105,9 +1107,8 @@
 
         if (!accepts) {
           state.statusText = "El rival no quiso el Envido (+1 pt para vos).";
-          render();
           if (addScore("player", 1)) return;
-          if (state.turn === "bot") setTimeout(botTakeTurn, 600);
+          resumeAfterEnvido();
           return;
         }
 
@@ -1115,9 +1116,8 @@
         const pWinsEnv = pEnv > botEnv || (pEnv === botEnv && state.manoOwner === "player");
         const winner = pWinsEnv ? "player" : "bot";
         state.statusText = `Envido: Vos ${pEnv} vs Rival ${botEnv} → ${winner === "player" ? "¡Ganás +2 pts!" : "Rival gana +2 pts."}`;
-        render();
         if (addScore(winner, 2)) return;
-        if (state.turn === "bot") setTimeout(botTakeTurn, 700);
+        resumeAfterEnvido();
         return;
       }
 
@@ -1162,6 +1162,32 @@
       }
 
       botPlayCard();
+    }
+
+    function playerCallEnvidoPrimero() {
+      if (state.phase !== "awaiting_player" || !state.pendingCanto || state.pendingCanto.type !== "truco") return;
+      state.deferredTrucoCanto = state.pendingCanto;
+      state.pendingCanto = { type: "envido", by: "player" };
+      state.phase = "playing";
+      state.statusText = "¡El envido está primero! Cantaste ENVIDO...";
+      render();
+      setTimeout(botRespondToCanto, 650);
+    }
+
+    function resumeAfterEnvido() {
+      if (state.deferredTrucoCanto) {
+        const trucoPendiente = state.deferredTrucoCanto;
+        state.deferredTrucoCanto = null;
+        state.pendingCanto = trucoPendiente;
+        state.phase = "awaiting_player";
+        state.statusText += " • Sigue pendiente el TRUCO del rival:";
+        render();
+        return;
+      }
+      render();
+      if (state.turn === "bot" && state.phase === "playing") {
+        setTimeout(botTakeTurn, 700);
+      }
     }
 
     function playerRespondCanto(accept) {
@@ -1336,24 +1362,39 @@
         btnNo.textContent = "No quiero";
         btnNo.onclick = () => playerRespondCanto(false);
 
-        const btnInfo = document.createElement("button");
-        btnInfo.className = "btn-act btn-ir";
-        btnInfo.textContent = state.pendingCanto.type === "envido" ? "Envido cantado" : "Truco cantado";
-        btnInfo.disabled = true;
+        const b0 = state.bazas[0];
+        const canEnvidoPrimero = (
+          state.pendingCanto.type === "truco" &&
+          state.pendingCanto.nextTrucoLevel === 1 &&
+          !state.envidoResolved &&
+          state.bazaIndex === 0 &&
+          !b0.player
+        );
 
-        actionBar.append(btnSi, btnNo, btnInfo);
+        const btnThird = document.createElement("button");
+        if (canEnvidoPrimero) {
+          btnThird.className = "btn-act btn-envido";
+          btnThird.textContent = "Envido primero";
+          btnThird.onclick = () => playerCallEnvidoPrimero();
+        } else {
+          btnThird.className = "btn-act btn-ir";
+          btnThird.textContent = state.pendingCanto.type === "envido" ? "Envido cantado" : "Truco cantado";
+          btnThird.disabled = true;
+        }
+
+        actionBar.append(btnSi, btnNo, btnThird);
       } else {
         const btnEnv = document.createElement("button");
         btnEnv.className = "btn-act btn-envido";
         btnEnv.textContent = "Envido";
-        btnEnv.disabled = !canCallEnvido();
+        btnEnv.disabled = !canCallEnvido() || Boolean(state.pendingCanto);
         btnEnv.onclick = () => playerCallCanto("envido");
 
         const btnTru = document.createElement("button");
         btnTru.className = "btn-act btn-truco";
         const nextTru = Math.min(3, state.trucoLevel + 1);
         btnTru.textContent = trucoName(nextTru);
-        btnTru.disabled = !canCallTruco();
+        btnTru.disabled = !canCallTruco() || Boolean(state.pendingCanto);
         btnTru.onclick = () => playerCallCanto("truco");
 
         const btnFold = document.createElement("button");
