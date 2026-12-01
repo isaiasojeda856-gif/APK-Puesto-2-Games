@@ -373,13 +373,13 @@
     .played-zone-top {
       position: relative;
       width: 100%;
-      min-height: 58px;
+      min-height: 62px;
       display: flex;
       justify-content: center;
       align-items: center;
       gap: 4px;
       z-index: 3;
-      margin-top: 2px;
+      margin-top: 12px;
     }
     .played-zone-left {
       position: absolute;
@@ -414,13 +414,22 @@
       z-index: 3;
       margin-bottom: 2px;
     }
-    .played-zone-top .card.table-card, .played-zone-bottom .card.table-card {
+    .played-zone-top .card.table-card {
+      width: 42px;
+      height: 60px;
+      margin-left: -8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.52);
+    }
+    .played-zone-top .card.table-card:first-child {
+      margin-left: 0;
+    }
+    .played-zone-bottom .card.table-card {
       width: 44px;
       height: 66px;
       margin-left: -10px;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.52);
     }
-    .played-zone-top .card.table-card:first-child, .played-zone-bottom .card.table-card:first-child {
+    .played-zone-bottom .card.table-card:first-child {
       margin-left: 0;
     }
     .played-zone-left .card.table-card, .played-zone-right .card.table-card {
@@ -916,14 +925,13 @@
         { cardsBySeat: {}, firstSeat: null, winnerTeam: null, winnerSeat: null }
       ],
       statusText: "",
-      // Estado multijugador online
       online: {
         enabled: false,
         roomCode: null,
-        mySeat: "player", // asiento local en la mesa ("player", "bot", "mate", "bot1", "bot2")
-        roomStatus: "local", // "esperando" | "activa" | "finalizada"
+        mySeat: "player",
+        roomStatus: "local",
         isHost: false,
-        players: {}, // { [seat]: { uid, nombre, dni, team } }
+        players: {},
         savedMatchId: null
       }
     };
@@ -1328,7 +1336,6 @@
           return;
         }
 
-        // Solo el host orquesta transiciones automáticas de baza, nueva ronda o turnos de bots vacíos
         if (state.online.isHost && state.phase === "playing") {
           const curBaza = state.bazas[state.bazaIndex];
           if (curBaza && Object.keys(curBaza.cardsBySeat || {}).length >= state.seatOrder.length) {
@@ -2406,7 +2413,6 @@
 
     function render() {
       const mySeat = getMySeat();
-      const myTeam = getTeamOfSeat(mySeat);
 
       document.getElementById("scorePlayer").textContent = state.scorePlayer;
       document.getElementById("scoreBot").textContent = state.scoreBot;
