@@ -150,14 +150,17 @@
       pointer-events: none;
     }
 
-    /* Zona superior de mesa: Rival / Compañero */
+    /* Zona superior de mesa: Rival / Compañero (bajados ~60% para dejar libres las cartas jugadas arriba) */
     .rival-seat, .mate-top-seat {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       z-index: 6;
       width: 100%;
+      transform: translateY(-60%) scale(0.84);
+      transform-origin: top center;
+      margin-bottom: -14px;
     }
     .seat-pill {
       font-size: 0.68rem;
@@ -181,7 +184,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 44px;
+      height: 36px;
     }
     .rival-hand .card.back, .mini-cards-row .card.back {
       margin: 0 -6px;
@@ -258,8 +261,8 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.48), inset 0 0 0 1.5px #fffdf8, inset 0 0 0 2.5px #d6c39c;
     }
     .card.back {
-      width: 36px;
-      height: 50px;
+      width: 34px;
+      height: 46px;
       border-radius: 7px;
       background: repeating-linear-gradient(
         45deg,
@@ -373,14 +376,14 @@
     .played-zone-top {
       position: relative;
       width: 100%;
-      min-height: 60px;
+      min-height: 62px;
       display: flex;
       justify-content: center;
       align-items: center;
       gap: 4px;
       z-index: 3;
-      margin-top: 24px;
-      padding-top: 4px;
+      margin-top: 8px;
+      padding-top: 2px;
     }
     .played-zone-left {
       position: absolute;
@@ -416,9 +419,9 @@
       margin-bottom: 2px;
     }
     .played-zone-top .card.table-card {
-      width: 40px;
-      height: 56px;
-      margin-left: -7px;
+      width: 42px;
+      height: 60px;
+      margin-left: -8px;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.52);
     }
     .played-zone-top .card.table-card:first-child {
